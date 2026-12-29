@@ -14,6 +14,7 @@ class Servidor
     readonly Dictionary<string, string> paginas = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     readonly string registro;
     readonly Oficina oficina;
+    readonly Salas salas = new Salas();
     readonly TcpListener escuta;
     public readonly string Chave = Guid.NewGuid().ToString("N"); // só o motor, dentro do programa, sabe
     public readonly int Porta;
@@ -116,6 +117,8 @@ class Servidor
             if (p.Caminho.StartsWith("/motor/")) { if (IPAddress.IsLoopback(quem) && p["chave"] == Chave) Motor(s, p); else Responder(s, "403 Forbidden"); return; }
             if (p.Metodo == "POST" && p.Caminho == "/relato") { oficina.Vi(p.Quem); Anotar(quem + " " + LerTexto(s, p, 4000)); Responder(s, "204 No Content", null); return; }
             if (p.Metodo == "POST" && p.Caminho == "/sugestoes") { Sugestoes(s, p, LerTexto(s, p, 40000)); return; }
+            if (p.Metodo == "POST" && p.Caminho == "/sala/pedir") { Json(s, salas.Receber(p["s"], LerTexto(s, p, 6000), Musicas)); return; }
+            if (p.Metodo == "POST" && p.Caminho == "/sala/estado") { Json(s, salas.Mostrar(p["s"], LerTexto(s, p, 20000)) ? "{\"ok\":true}" : "{\"ok\":false}"); return; }
             if (p.Metodo != "GET" && p.Metodo != "HEAD") { Responder(s, "405 Method Not Allowed"); return; }
 
             oficina.Vi(p.Quem);
@@ -123,6 +126,12 @@ class Servidor
             switch (p.Caminho)
             {
                 case "/": Visita?.Invoke(); Arquivo(s, p, paginas["/tv/index.html"]); return;
+                case "/c": Arquivo(s, p, paginas["/tv/convidado.html"]); return; // o endereço curto do QR code
+                case "/sala/ver": Json(s, salas.Ver(p["s"], p["g"])); return;
+                case "/sala/palco":
+                    string novidades = salas.Esperar(p["s"], p.Numero("desde"), p["vida"], p["ja"] == "1" ? 0 : 20);
+                    if (novidades == null) Responder(s, "404 Not Found"); else Json(s, novidades);
+                    return;
                 case "/ligacao": Ligacao(s, ((IPEndPoint)c.Client.LocalEndPoint).Address.ToString()); return;
                 case "/estilos": Json(s, musicas == null ? "{\"lendo\":true}" : "{\"estilos\":{" + string.Join(",", musicas.Contar().Select(e => Texto(e.Key) + ":" + e.Value)) + "}}"); return;
                 case "/buscar": Buscar(s, p, musicas); return;
@@ -144,7 +153,7 @@ class Servidor
     {
         var enderecos = Enderecos();
         bool fora = enderecos.Any(e => e.Ip == porOnde && e.Fora);
-        Json(s, "{\"fora\":" + (fora ? "true" : "false") + ",\"enderecos\":[" + string.Join(",", enderecos.Where(e => !e.Fora || e.ZeroTier).Select(e => Texto(e.Ip))) + "]}");
+        Json(s, "{\"fora\":" + (fora ? "true" : "false") + ",\"casa\":" + Texto(enderecos.Where(e => !e.Fora).Select(e => e.Ip).FirstOrDefault() ?? "") + ",\"enderecos\":[" + string.Join(",", enderecos.Where(e => !e.Fora || e.ZeroTier).Select(e => Texto(e.Ip))) + "]}");
     }
 
     void Buscar(Stream s, Pedido p, Musicas musicas)

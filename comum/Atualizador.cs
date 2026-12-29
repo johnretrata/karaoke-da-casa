@@ -18,7 +18,7 @@ using System.Windows.Forms;
 static class Atualizador
 {
     // Aumente a cada publicação. É o que diz se a lista do GitHub é mais nova que os programas deste PC.
-    public const int Pacote = 10;
+    public const int Pacote = 11;
     const string Modulo = "owCL38LxxcsWMz0XKSyanFocDOzydjUoAefvOv3IKB1hrlTBW715eUezwBVWasSgAB/BVFjE8NVOtjabDAqwPBdwhGpF7MPLDjW9EvUSf+c+M6+TYrLrSolsPc1vF8Z566qEKkYRY6CAwiOH6KAbwmxCVmuJAD/F1mL0nCcSGtrWp0QjLmV5OSPV6Ll8XiQKFnet+FxwrEc2vEQoHMGcNji9w9LwG4v2y4F1PZgdPKmdEl4Zie0rApac5/lv3lYD/jx7xXnOVFR5X7iMAIDsgoCXRSgkdXzMncfJ5Qlc0KVCfYeBQQ5EWrjk4G4p44/0tKxPYoVZW2MyxmgsVZ80+6zbeymPIA3RkYMOz4eEU0pKh4h8X0pk9kwj4bvBrs4qF4I3oOz1kLUWNWozjj6s5E+xm1gF0J+fup7gG2wgO4zBHuYVJwYL10qa19yw/m7oO2Th74/swNWT1NRh7FFFs+fIdR5m3Kh8wXXdWhMs+EGQUwp3vzge+v6lvfoH5/Ij";
     const string Origem = "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/";
     const string Reaberto = "--atualizado";

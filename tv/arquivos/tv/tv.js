@@ -106,7 +106,7 @@
     var continuar = nova || (noMeio ? seguindo : !som.paused), onde = nova ? 0 : noMeio ? congelado : som.currentTime;
     seguindo = continuar;
     if (nova || !tocando) { mostrado = -1; }
-    tocando = { m: m.m, titulo: m.titulo, tom: tom, leve: l, letra: blocos };
+    tocando = { m: m.m, titulo: m.titulo, tom: tom, leve: l, letra: blocos, por: m.por };
     congelado = onde;
     som.src = endereco('som', m.m, tom, l);
     som.onloadedmetadata = function () {
@@ -168,7 +168,7 @@
     naLista = false;
     letra.textContent = '';
     querido = 0;
-    tocando = { m: -1, yt: m.yt, titulo: m.titulo, tom: 0, leve: 0, letra: [] };
+    tocando = { m: -1, yt: m.yt, titulo: m.titulo, tom: 0, leve: 0, letra: [], por: m.por };
     var v = video = { quadro: document.createElement('iframe'), m: m, origem: naPagina ? PAGINA.split('/').slice(0, 3).join('/') : SITE, naPagina: naPagina, estado: -1, comecou: false }, q = v.quadro;
     q.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
     q.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); // sem isso o YouTube recusa com o erro 153
@@ -365,8 +365,8 @@
     if (!ativo) naLista = true;
     id('inicio').className = !naLista ? 'oculto' : ativo ? 'comBarra' : '';
     id('tocador').className = !ativo ? 'oculto' : naLista ? 'comLista' : '';
-    var nova = carregando && carregando.nova, titulo = nova ? carregando.m.titulo : tocando ? tocando.titulo : '';
-    id('nome').textContent = titulo + (fila.length ? '   •   Depois: ' + fila[0].titulo : '');
+    var nova = carregando && carregando.nova, atual = nova ? carregando.m : tocando;
+    id('nome').textContent = (atual ? comNome(atual) : '') + (fila.length ? '   •   Depois: ' + comNome(fila[0]) : '');
     var doYoutube = !!(tocando && tocando.yt);
     id('tocador').classList.toggle('doYoutube', doYoutube);
     document.body.classList.toggle('comVideo', doYoutube && naLista);
@@ -383,17 +383,81 @@
     id('filaVazia').className = fila.length ? 'oculto' : '';
     var lista = id('filaLista');
     lista.textContent = '';
-    fila.slice(0, 7).forEach(function (m, i) {
+    var cabem = codigoQr && !doYoutube && innerWidth > innerHeight && innerHeight > 500 ? (ativo ? 5 : 1) : 7; // na TV, o QR code divide o painel com a fila
+    fila.slice(0, cabem).forEach(function (m, i) {
       var l = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button');
       l.className = 'linha';
-      n.textContent = m.titulo;
+      n.textContent = comNome(m);
       b.textContent = '×';
       b.setAttribute('aria-label', 'Tirar ' + m.titulo);
       b.onclick = function () { fila.splice(i, 1); desenhar(); };
       l.appendChild(n); l.appendChild(b); lista.appendChild(l);
     });
-    if (fila.length > 7) { var r = document.createElement('p'); r.textContent = 'e mais ' + (fila.length - 7); lista.appendChild(r); }
+    if (fila.length > cabem) { var r = document.createElement('p'); r.textContent = 'e mais ' + (fila.length - cabem); lista.appendChild(r); }
+    id('comecar').className = !ativo && fila.length ? 'amarelo' : 'amarelo oculto';
+    guardarFila();
+    if (sala) sala.contar({ agora: atual ? atual.titulo : '', por: atual && atual.por || '', mais: Math.max(0, fila.length - 30),
+      fila: fila.slice(0, 30).map(function (m) { return { id: m.id || 0, titulo: m.titulo, por: m.por || '' }; }) });
   }
+  function comNome(m) { return m.titulo + (m.por ? ' (' + m.por + ')' : ''); }
+
+  /* ---------- convidados ---------- */
+  // Os celulares leem o QR code, pedem músicas e reagem; o PC entrega aqui. A fila fica guardada, porque recarregar a página não pode perder os pedidos.
+  var sala = null, codigoQr = '', HORAS = 6 * 3600000, pronta = false;
+  function guardarFila() {
+    if (!pronta) return;
+    guardar('fila', JSON.stringify({ hora: Date.now(), fila: fila.map(function (m) { return { m: m.m, yt: m.yt, titulo: m.titulo, por: m.por, id: m.id, g: m.g, outras: m.outras }; }) }));
+  }
+  function comOutras(m) { if (m.outras) m.daBusca = [m].concat(m.outras.map(function (o) { o.por = m.por; return o; })); return m; }
+  function receber(e) {
+    if (e.o === 'emoji') { Palco.reagir(id('reacoes'), e.e, e.nome); return; }
+    if (e.o === 'tirar') { fila = fila.filter(function (m) { return !(m.id === e.id && m.g === e.g); }); desenhar(); return; }
+    if (e.o === 'reabriu') { fila.slice().forEach(function (m) { if (!m.yt) acharDeNovo(m); }); return; }
+    if (e.o !== 'pedir') return;
+    var parado = !tocando && !carregando && !fila.length;
+    fila.push(comOutras({ m: e.m, yt: e.yt, titulo: e.titulo, por: e.nome, id: e.n, g: e.g, outras: e.outras }));
+    if (parado) { abrir(fila.shift()); return; }
+    desenhar();
+    if (tocando && !carregando) adiantar();
+    avisar((e.nome || 'Um convidado') + ' pediu: ' + e.titulo, 4000);
+  }
+  // A pasta pode ter mudado enquanto o programa do PC esteve fechado, e com ela o número de cada música.
+  function acharDeNovo(m) {
+    pedir('buscar?n=60&p=0&q=' + encodeURIComponent(m.titulo), function (r) {
+      if (r.lendo) { setTimeout(acharDeNovo, 1500, m); return; }
+      var a = r.musicas.filter(function (x) { return x.titulo === m.titulo; })[0];
+      if (a) m.m = a.m; else fila = fila.filter(function (x) { return x !== m; });
+      desenhar();
+    }, function () { /* tenta tocar com o número antigo */ });
+  }
+  function abrirSala(r) {
+    var guardada = {};
+    try {
+      guardada = JSON.parse(localStorage.getItem('sala')) || {};
+      var f = JSON.parse(localStorage.getItem('fila'));
+      if (f && Date.now() - f.hora < HORAS) fila = f.fila.map(comOutras).concat(fila);
+    } catch (e) { /* começa vazia */ }
+    pronta = true;
+    var pedida = /[?&]sala=([A-Z0-9]{4,8})(&|$)/.exec(location.search); // o app do celular escolhe a sala
+    if (pedida && pedida[1] !== guardada.codigo) guardada = { codigo: pedida[1] };
+    if (!/^[A-Z0-9]{4,8}$/.test(guardada.codigo || '')) guardada = { codigo: Palco.novoCodigo() };
+    var onde = 'http://' + (r.casa || location.hostname) + (location.port ? ':' + location.port : '') + '/c?' + guardada.codigo;
+    var certo = true;
+    [].forEach.call(document.querySelectorAll('#convite canvas, #qrGrande canvas'), function (c) { certo = Palco.desenharQr(c, onde) && certo; });
+    if (!certo) return;
+    codigoQr = onde;
+    id('enderecoQr').textContent = onde.slice(7);
+    sala = Palco.sala(guardada, function (metodo, caminho, corpo, espera, pronto, falhou) { pedir(caminho, pronto, falhou, corpo, espera); }, receber, function (g) {
+      guardar('sala', JSON.stringify(g));
+      id('convite').className = id('verQr').className = sala && !sala.noAr ? 'oculto' : '';
+    });
+    desenhar();
+  }
+  var voltarPara = null;
+  function mostrarQr() { voltarPara = document.activeElement; id('qrGrande').className = ''; id('fecharQr').focus(); }
+  id('verQr').onclick = id('convidar').onclick = mostrarQr;
+  id('fecharQr').onclick = function () { id('qrGrande').className = 'oculto'; if (voltarPara) voltarPara.focus(); };
+  id('comecar').onclick = proximaDaFila;
   function mostrarTela(lista) {
     naLista = lista;
     id('ajuste').className = 'oculto';
@@ -582,7 +646,7 @@
     e.preventDefault();
     var de = document.activeElement === document.body ? null : document.activeElement, melhor = null, menor = Infinity;
     var r = de ? de.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0 };
-    [].forEach.call(document.querySelectorAll('button, input'), function (b) {
+    [].forEach.call((id('qrGrande').className ? document : id('qrGrande')).querySelectorAll('button, input'), function (b) {
       if (b === de || b.disabled || !b.offsetParent) return;
       var q = b.getBoundingClientRect();
       // Distância na direção da seta, com peso maior para o que está fora do alinhamento.
@@ -595,7 +659,7 @@
     if (melhor) melhor.focus();
   });
   desenhar();
-  pedir('ligacao', function (r) { fora = !!r.fora; desenhar(); }, function () { /* fica como se estivesse em casa */ });
+  pedir('ligacao', function (r) { fora = !!r.fora; desenhar(); abrirSala(r); }, function () { /* fica como se estivesse em casa e sem convidados */ });
   var fonte = '';
   try { fonte = localStorage.getItem('fonte'); } catch (e) { /* idem */ }
   // No app do celular o YouTube tem a sua própria aba, com mudança de tom.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071666">
+<title>Karaokasa: peça sua música</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; padding: 16px 16px 150px; max-width: 640px; margin: 0 auto; }
+  html, body { background: #071666; color: #fff; font: 500 17px/1.35 "Segoe UI", Roboto, -apple-system, Arial, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { min-height: 48px; padding: 8px 16px; border: 2px solid transparent; border-radius: 12px; background: #1a34b8; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, input:focus { outline: none; border-color: #ffd91a; }
+  button[disabled] { opacity: .45; }
+  .oculto { display: none !important; }
+  .amarelo { background: #ffd91a; color: #0b1440; font-weight: 700; }
+  h1 { font-size: 24px; margin-bottom: 8px; } h2 { font-size: 18px; margin: 22px 0 8px; }
+  p { color: #b9c5ff; }
+  input { width: 100%; height: 52px; padding: 0 16px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: #0b1440; }
+  #busca { display: flex; gap: 8px; } #busca input { flex: 1; min-width: 0; }
+  #entrada { padding-top: 18vh; } #entrada p { margin-bottom: 20px; }
+  #tocando { padding: 12px 16px; border-radius: 14px; background: #0a1f8f; overflow-wrap: anywhere; } #tocando b { display: block; font-size: 18px; } #tocando small { color: #b9c5ff; }
+  #fonte { display: flex; margin: 16px 0 10px; padding: 4px; border-radius: 14px; background: #0a1f8f; } #fonte button { flex: 1; background: none; }
+  #fonte .marcado, #grupos .marcado { background: #ffd91a; color: #0b1440; font-weight: 700; }
+  #grupos { display: flex; gap: 8px; overflow-x: auto; margin: 12px -16px; padding: 0 16px; scrollbar-width: none; } #grupos button { flex: none; border-radius: 99px; background: #0a1f8f; font-size: 16px; }
+  #aviso { padding: 6px 0; } #aviso:empty { display: none; }
+  #musicas button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin-bottom: 8px; text-align: left; background: #0a1f8f; overflow-wrap: anywhere; }
+  #musicas img { flex: none; width: 96px; height: 54px; object-fit: cover; border-radius: 8px; margin-left: -8px; } #musicas small { display: block; color: #b9c5ff; font-size: 14px; }
+  #mais { width: 100%; }
+  #fila div { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #1a34b8; } #fila span { flex: 1; min-width: 0; overflow-wrap: anywhere; } #fila small { display: block; color: #b9c5ff; } #fila button { flex: none; }
+  #reacoes { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: #0a1f8f; border-top: 1px solid #1a34b8; }
+  #reacoes p { text-align: center; font-size: 14px; margin-bottom: 6px; } #emojis { display: flex; justify-content: center; gap: 4px; max-width: 620px; margin: 0 auto; }
+  #emojis button { flex: 1; max-width: 72px; min-height: 52px; padding: 0; font-size: 26px; line-height: 1; background: #1a34b8; } #emojis button:active { transform: scale(1.25); }
+  #recado { position: fixed; left: 50%; bottom: 124px; transform: translateX(-50%); width: max-content; max-width: 92vw; padding: 10px 18px; border-radius: 12px; background: #ffd91a; color: #0b1440; font-weight: 700; } #recado:empty { display: none; }
+</style>
+<body>
+<form id="entrada" class="oculto">
+  <h1>Karaokasa</h1>
+  <p>Peça músicas e mande reações para a tela do karaokê.</p>
+  <h2><label for="nome">Como você se chama?</label></h2>
+  <input id="nome" maxlength="14" autocomplete="nickname" style="margin-bottom:10px">
+  <button class="amarelo" style="width:100%">Entrar</button>
+</form>
+<div id="fechada" class="oculto"><h1>Karaokasa</h1><p id="porque"></p></div>
+<main id="dentro" class="oculto">
+  <div id="tocando"></div>
+  <div id="fonte"><button id="daPasta">Músicas do PC</button><button id="doYoutube">YouTube</button></div>
+  <form id="busca"><input id="campo" type="search" placeholder="Digite a música ou o cantor" aria-label="Buscar música" autocomplete="off" enterkeyhint="search"><button class="amarelo">Buscar</button></form>
+  <div id="grupos"></div>
+  <p id="aviso" role="status"></p>
+  <div id="musicas"></div>
+  <button id="mais" class="oculto">Mais músicas</button>
+  <h2>Próximas músicas</h2>
+  <div id="fila"></div>
+</main>
+<div id="reacoes" class="oculto"><p>Reaja a quem está cantando</p><div id="emojis"></div></div>
+<div id="recado" role="status"></div>
+<script src="/tv/sugestoes.js"></script>
+<script src="/tv/convidado.js"></script>
+</body>
+</html>

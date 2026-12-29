@@ -9,7 +9,7 @@
     <Product>Karaokasa na TV</Product>
     <AssemblyTitle>Karaokasa na TV</AssemblyTitle>
     <Company>Karaokasa</Company>
-    <Version>1.3.2</Version>
+    <Version>1.4.0</Version>
     <ApplicationIcon>karaoke.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
