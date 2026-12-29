@@ -1,12 +1,12 @@
-Whq8b/Xn2tJ+iNY7HcfdbEqZqU7NjrFGkXLtZfziHhB/BCkayuh5KEHwbLTucFP/TxZjJ39fz+5IWyvtrplJiWeM0qAMX3P1b621rsu9+9qVqsH7TyNnsN95f1Ko3XVGaWRfJrC9o0JcbH1LxctDIR64nU5ShKJ8mGXwAWjc+4lw2GuQ2Ur3E9YOTaM1TMYSvrdPVSMJ5BcRyl1/MfLVoCnaHkaP/m7Yi6PNTQH5hdPBLKVMRc3wMsch30YKoO9H5pJLtgMel8stHMAyb2ZoCOSm9QSX1jV7steaRFhCBiKTfHk5s40sQiV1htwGXTD/a01BTA641Y/BxiSxOiXG3zqQfq3Narz8Yv0wVJEqrxd07dS0LOnvVZMyzw1MvsEa5k5Klk+k1CSoeTU/0CYl9LHXv20Fu5UH55EgoirfvrwPi2bu9dHnboUrKN9Dbq6dIaTQyndyitVyhID9w6ioudDO7ru+so3nVDa3BSNx46/FWRQ558JOJQ2sL/kUCBCm
+dD7a9ZmogVw7ci3hURWaDYCQOMVqSqCQ5KZyX7+T7BaduP8aziZz4km31SWBNVmha0oqtw0/RIjOauBLozsY0hGvvAsyGiuBGH9gKB3hCFDV7DclhpbLF8j0G1zo/pZ4L3HqXU5Zq9E69Dv/1PajbrkBsNRCYv3t/Go1YyPWb/AF2cYxL3BKkRw2YXGuS8cWOpCgfc9Rtk6gNpMme3AMsQVSU7iIp78eaK+yrWcj4pFq4PqqeEUaV3bbH2DiTb5tyrizUyF1Xo9v0hihESp2Pw4t/txhbr6VffMzDbYIvftIC0MmC1dUkvn/3ozFVG88bRuexC0nnNPcy0Z5HZzQf9vxP0SXhr4L0e2UrX99rtImg0OkqqBb5oiEQxoz8qnPAqddajrj2DGF0B3bC4eGCVmlW9qqEH8bvTNtv1GAzP4zTGDGUgSbKRm5kSrpSiNTRP+3c2Db6Pjr3FQW/vTu9Irq6FetzydgcYSu/JI2Cj6QP4bOs2SMuZA+GAmq3C99
 {
- "pacote": 8,
- "versao": "Karaokasa 1.5.7 e TV 1.3.0",
- "novidades": "Na TV, busque e toque vídeos do YouTube, com os botões YouTube e Músicas do PC.",
+ "pacote": 9,
+ "versao": "Karaokasa 1.5.8 e TV 1.3.1",
+ "novidades": "Na TV, se um vídeo do YouTube não tocar, outra versão abre sozinha; botões de tom também nos vídeos.",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "f64cfdd5b75c40ff4ac2bf515ecc58afec9fa5624c5565c8a016f622bcf436b3",
+   "sha256": "65854650b3bea1f63c259b4ae487c352c594ea1939a0648fb6ea1fe023032e92",
    "tamanho": 86528
   },
   {
@@ -16,7 +16,7 @@ Whq8b/Xn2tJ+iNY7HcfdbEqZqU7NjrFGkXLtZfziHhB/BCkayuh5KEHwbLTucFP/TxZjJ39fz+5IWyvt
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "08018e8af9cb7f3d5ed60031d90a6d352c5f1cb4df968c4d273a51cac62a76d9",
+   "sha256": "7a3482ca55bcef4a35bf22041c3f1fc8145f166b2acc7af503e7f2ea7567b53e",
    "tamanho": 112640
   },
   {
@@ -26,8 +26,8 @@ Whq8b/Xn2tJ+iNY7HcfdbEqZqU7NjrFGkXLtZfziHhB/BCkayuh5KEHwbLTucFP/TxZjJ39fz+5IWyvt
   },
   {
    "nome": "LEIA-ME-TV.md",
-   "sha256": "d93d63dae36d138dcef55910809366ca7305cddd69d61eeb64884ba6d6ef823e",
-   "tamanho": 2330
+   "sha256": "0013f7cf5e64f636b6929a3ea691aaa8e2bddd3dcf4a81bba6b0ea47aac75f93",
+   "tamanho": 2490
   },
   {
    "nome": "LICENCAS-DE-TERCEIROS.txt",
@@ -91,7 +91,7 @@ Whq8b/Xn2tJ+iNY7HcfdbEqZqU7NjrFGkXLtZfziHhB/BCkayuh5KEHwbLTucFP/TxZjJ39fz+5IWyvt
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "ac5ba035ca07639e9bc8e0dd9af3436ce12110ea8180f936bc928dbe05b3f360",
+   "sha256": "f256543046c36a870c62e3f60001e9b8dc5bf4df62e5dc7d96e7605f0ff80c6e",
    "tamanho": 965
   },
   {
@@ -141,8 +141,8 @@ Whq8b/Xn2tJ+iNY7HcfdbEqZqU7NjrFGkXLtZfziHhB/BCkayuh5KEHwbLTucFP/TxZjJ39fz+5IWyvt
   },
   {
    "nome": "arquivos/tv/index.html",
-   "sha256": "d5d594677f917ac2bce98b61ff9d132d391d547993d4c4f3fa71cf29e07fa851",
-   "tamanho": 12776
+   "sha256": "c4817f2bcd380a9c5aee6f8bb5cc8ea8e170295c9435ef921b5c41346bd63deb",
+   "tamanho": 12478
   },
   {
    "nome": "arquivos/tv/motor-som.js",
@@ -161,8 +161,8 @@ Whq8b/Xn2tJ+iNY7HcfdbEqZqU7NjrFGkXLtZfziHhB/BCkayuh5KEHwbLTucFP/TxZjJ39fz+5IWyvt
   },
   {
    "nome": "arquivos/tv/tv.js",
-   "sha256": "36d61a0aadce1def354eecd4ae69867d735e3c7255c490fc6cdf60c5fa487df8",
-   "tamanho": 29126
+   "sha256": "bc2b0606773cd950b47e868a93ee5324475a02068ff03f1e48c5fb73e24c8ebd",
+   "tamanho": 31100
   }
  ]
 }
