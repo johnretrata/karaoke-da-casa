@@ -9,7 +9,7 @@
     <Product>Karaokasa na TV</Product>
     <AssemblyTitle>Karaokasa na TV</AssemblyTitle>
     <Company>Karaokasa</Company>
-    <Version>1.2.2</Version>
+    <Version>1.2.3</Version>
     <ApplicationIcon>karaoke.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
@@ -21,6 +21,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web.Extensions" />
     <Compile Include="../../comum/Atualizador.cs" />
+    <Compile Include="../../comum/Pasta.cs" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" Condition="'$(SemMotor)' != 'true'" />
   </ItemGroup>

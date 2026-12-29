@@ -4,7 +4,7 @@ Karaokê para Windows com músicas do YouTube e da sua própria pasta: busca, fi
 
 ## Abrir
 
-Dê dois cliques em `Karaoke.exe`. Não precisa instalar nada nem mexer no Chrome.
+Use o atalho criado pelo instalador ou dê dois cliques em `Karaoke.exe`. Não precisa mexer no Chrome.
 
 Deixe `Karaoke.exe`, `Karaoke.exe.config` e a pasta `arquivos` sempre juntos. O programa usa o Microsoft Edge WebView2, que já costuma vir no Windows 10 e 11.
 
@@ -27,7 +27,7 @@ Nas músicas KAR, **Ajustar letra** faz a palavra acender mais cedo ou mais tard
 
 ## Suas músicas
 
-Coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode usar subpastas. Elas aparecem em **Minhas músicas** e na mesma busca do YouTube.
+Quem usou o instalador escolheu lá a pasta das músicas; para trocar, abra o instalador outra vez. Sem ele, coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode usar subpastas. Elas aparecem em **Minhas músicas** e na mesma busca do YouTube.
 
 | Arquivo | O que acontece |
 |---|---|
@@ -43,6 +43,8 @@ Em **Minhas músicas**, os botões separam as músicas por estilo, com as intern
 Alguns arquivos KAR trazem as palavras separadas por sílabas. O programa junta as sílabas com a lista `arquivos\tv\palavras.txt`.
 
 O nome do arquivo é o nome que aparece na busca, por exemplo `Reginaldo Rossi - Garçom.mp4`. O programa só lê essa pasta: nunca muda nem apaga nada nela. Sem internet, ele abre só com essas músicas.
+
+A escolha da pasta fica em `pasta-de-musicas.txt`, ao lado do programa. Por segurança, ela não pode ser um disco inteiro nem conter pastas pessoais ou do Windows: as páginas abertas no programa conseguem ler o que está nela.
 
 ## Conta do YouTube (opcional)
 
