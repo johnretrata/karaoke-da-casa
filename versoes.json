@@ -1,0 +1,9 @@
+{
+  "android": {
+    "codigo": 5,
+    "versao": "0.4.1",
+    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaoke-da-Casa-0.4.1.apk",
+    "sha256": "71deb068e3b82d61da4390228bb2b074234c5ef647c527c10e8d93ab32694a62",
+    "novidades": "Durante a música, os botões somem em 3 segundos e voltam com um toque na tela."
+  }
+}
