@@ -29,7 +29,8 @@ Fotografar tv
 if (Test-Path $registro) { Get-Content $registro -Encoding utf8 }
 Conferir 'Karaokasa na TV lê a pasta escolhida' (Select-String 'Internacional 1' $registro -Quiet)
 
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
+# Como administrador, o WebView2 só aceita esta opção pelo registro.
+New-Item -Force HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments | New-ItemProperty -Name Karaoke.exe -Value '--remote-debugging-port=9333' | Out-Null
 $pc = Start-Process "$app\Karaoke.exe" -PassThru
 Start-Sleep 20
 $pc.Refresh(); Fotografar pc
