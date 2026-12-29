@@ -35,6 +35,17 @@ Fotografar tv
 if (Test-Path $registro) { Get-Content $registro -Encoding utf8 }
 Conferir 'Karaokasa na TV lê a pasta escolhida' (Select-String 'Internacional 1' $registro -Quiet)
 
+# Minimizada, a janela fica só no ícone perto do relógio; abrir o programa de novo traz a mesma janela de volta.
+Add-Type -Namespace Win -Name Janela -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);'
+$tv.Refresh(); $h = $tv.MainWindowHandle
+[Win.Janela]::ShowWindow($h, 6) | Out-Null; Start-Sleep 3; Fotografar tv-minimizada
+Conferir 'Karaokasa na TV minimiza e continua aberto' ([Win.Janela]::IsIconic($h) -and -not $tv.HasExited)
+Conferir 'sem erro na barra de tarefas' (-not (Select-String 'barra de tarefas:' $registro -Quiet))
+$outra = Start-Process "$app\KaraokeNaTV.exe" -PassThru
+Conferir 'abrir de novo não abre outra cópia' ($outra.WaitForExit(10000))
+Start-Sleep 2; Fotografar tv-reaberta
+Conferir 'e traz a janela de volta' (-not [Win.Janela]::IsIconic($h) -and -not $tv.HasExited)
+
 # Como administrador, o WebView2 só aceita esta opção pelo registro.
 New-Item -Force HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments | New-ItemProperty -Name Karaoke.exe -Value '--remote-debugging-port=9333' | Out-Null
 $pc = Start-Process "$app\Karaoke.exe" -PassThru

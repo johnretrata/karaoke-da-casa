@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -19,7 +20,12 @@ static class Programa
     {
         using (var vez = new Mutex(true, "KaraokeDaCasaNaTV", out bool primeiro))
         {
-            if (!primeiro && !Atualizador.EsperarAntigo(vez)) return; // já está aberto
+            if (!primeiro && !Atualizador.EsperarAntigo(vez))
+            {
+                // Já está aberto, talvez só no ícone perto do relógio: pede para ele mostrar a janela.
+                if (EventWaitHandle.TryOpenExisting(Janela.Chamado, out var chamado)) using (chamado) chamado.Set();
+                return;
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             try { Application.Run(new Janela()); }
@@ -31,6 +37,10 @@ static class Programa
 // Janela que fica aberta enquanto se canta. Mostra o endereço da TV e, escondido, prepara o som das músicas.
 class Janela : Form
 {
+    public const string Chamado = "KaraokeDaCasaNaTVMostrar";
+    readonly EventWaitHandle chamado = new EventWaitHandle(false, EventResetMode.AutoReset, Chamado);
+    readonly NotifyIcon perto = new NotifyIcon();
+    bool avisou;
     static readonly Color Amarelo = Color.FromArgb(255, 217, 26), Claro = Color.FromArgb(185, 197, 255);
     readonly Servidor servidor;
     readonly string dados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KaraokeNaTV");
@@ -68,12 +78,13 @@ class Janela : Form
             estado,
             musicas,
             Linha("Em casa, a TV ou o celular precisa estar na mesma rede do PC.\nSe o Windows perguntar sobre o firewall, clique em Permitir." + outros + zeroTier, 13f, 140, Claro),
-            Linha("Deixe esta janela aberta enquanto canta. Pode minimizar.", 13f, 60, Claro),
+            Linha("Deixe o programa aberto enquanto canta. Se minimizar, ele fica perto do relógio.", 13f, 60, Claro),
             versao,
         };
         Controls.AddRange(linhas.Reverse().ToArray()); // no Dock.Top, o último adicionado fica em cima
         servidor.Visita += () => NaTela(() => { estado.Text = "Conectado! Agora é só escolher a música."; estado.ForeColor = Amarelo; });
-        FormClosed += (s, e) => LimparSons();
+        PertoDoRelogio();
+        FormClosed += (s, e) => { perto.Visible = false; perto.Dispose(); LimparSons(); };
         Load += async (s, e) =>
         {
             try
@@ -95,6 +106,63 @@ class Janela : Form
             }
             await Atualizador.Procurar(this, false);
         };
+    }
+
+    // Ao minimizar, o programa fica só como um ícone perto do relógio.
+    // A janela continua minimizada, sem o botão na barra de tarefas. Esconder de vez poderia parar o motor do som.
+    void PertoDoRelogio()
+    {
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Abrir", null, (s, e) => Mostrar()).Font = new Font(menu.Font, FontStyle.Bold);
+        menu.Items.Add("Sair", null, (s, e) => Close());
+        perto.Icon = Icon;
+        perto.Text = Programa.Nome;
+        perto.ContextMenuStrip = menu;
+        perto.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Mostrar(); };
+        perto.BalloonTipClicked += (s, e) => Mostrar();
+        perto.Visible = true;
+        bool minimizada = false;
+        Resize += (s, e) =>
+        {
+            bool agora = WindowState == FormWindowState.Minimized;
+            if (agora == minimizada) return;
+            minimizada = agora;
+            NaTela(() => { if ((WindowState == FormWindowState.Minimized) == agora) NaBarra(!agora); }); // depois de o Windows terminar de minimizar
+            if (!agora || avisou) return;
+            avisou = true;
+            perto.ShowBalloonTip(5000, Programa.Nome, "Continuo funcionando aqui. Clique no ícone para abrir a janela.", ToolTipIcon.None);
+        };
+        ThreadPool.RegisterWaitForSingleObject(chamado, (o, passou) => NaTela(Mostrar), null, Timeout.Infinite, false);
+    }
+
+    void Mostrar()
+    {
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        Activate();
+    }
+
+    // Põe ou tira o botão da barra de tarefas. Se o Windows recusar, a janela só fica minimizada, como sempre.
+    void NaBarra(bool sim)
+    {
+        try
+        {
+            var barra = (ITaskbarList)new BarraDeTarefas();
+            barra.HrInit();
+            if (sim) barra.AddTab(Handle); else barra.DeleteTab(Handle);
+            Marshal.ReleaseComObject(barra);
+        }
+        catch (Exception e) { servidor.Anotar("barra de tarefas: " + e.Message); }
+    }
+
+    [ComImport, Guid("56FDF344-FD6D-11d0-958A-006097C9A090")]
+    class BarraDeTarefas { }
+
+    [ComImport, Guid("56FDF342-FD6D-11d0-958A-006097C9A090"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ITaskbarList
+    {
+        void HrInit();
+        void AddTab(IntPtr janela);
+        void DeleteTab(IntPtr janela);
     }
 
     static Label Linha(string texto, float tamanho, int altura, Color cor) => new Label

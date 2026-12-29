@@ -2,7 +2,7 @@
 
 Toca no navegador da TV e no celular as músicas KAR e MIDI da `REPO DE MUSICAS`, com letra e mudança de tom.
 
-Abra `KaraokeNaTV.exe` no PC e digite na TV o endereço que aparece. Em casa, a TV ou o celular precisa estar na mesma rede do PC. Fora de casa, funciona por uma rede particular como o ZeroTier, no endereço que a janela mostra. Deixe a janela aberta enquanto canta.
+Abra `KaraokeNaTV.exe` no PC e digite na TV o endereço que aparece. Em casa, a TV ou o celular precisa estar na mesma rede do PC. Fora de casa, funciona por uma rede particular como o ZeroTier, no endereço que a janela mostra. Deixe o programa aberto enquanto canta. Ao minimizar, ele sai da barra de tarefas e fica como um ícone perto do relógio: clique nele para reabrir, ou com o botão direito para sair.
 
 - O PC prepara o som em cada tom, transpondo as notas; a TV só toca. Os tons vizinhos e a próxima da fila são preparados durante a música.
 - **Ajustes** adianta ou atrasa a letra (o normal é junto com o som) e escolhe a qualidade do som: Alta (WAV, uns 10 MB por minuto), Leve (Opus a 160 kbps, pouco mais de 1 MB por minuto) ou Automática (Alta em casa, Leve fora). Quem comprime é o codificador do próprio WebView2; nenhum outro foi incluído.
