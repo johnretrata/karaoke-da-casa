@@ -14,6 +14,12 @@ Karaokê para cantar em casa, com busca, fila e **mudança de tom** de -7 a +7.
 
 Baixe o arquivo `.apk` mais novo no [ramo `versoes`](https://github.com/johnretrata/karaoke-da-casa/tree/versoes) e abra no celular (Android 8 ou mais novo). A partir da versão 0.4.0, o próprio app avisa quando sai uma versão nova e instala.
 
+## Instalar no Windows
+
+`Instalar-Karaokasa.exe` instala os dois programas do PC, cria os atalhos e pergunta onde ficam as suas músicas. Não pede senha de administrador. Funciona no Windows 10 e 11 de 64 bits. O instalador não tem assinatura digital, então o Windows pode mostrar um aviso.
+
+Para fazer o instalador, rode `instalador/montar_instalador.sh Instalar-Karaokasa.exe` no Linux, com o .NET SDK 8 e o [NSIS](https://nsis.sourceforge.io) 3.
+
 ## Bom saber
 
 - Nenhuma música vem junto. O que não é seu toca do próprio YouTube, com os anúncios dele.

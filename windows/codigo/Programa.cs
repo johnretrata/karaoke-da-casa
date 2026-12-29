@@ -92,13 +92,12 @@ class Janela : Form
         nucleo.Settings.IsPasswordAutosaveEnabled = false;
         nucleo.Settings.IsGeneralAutofillEnabled = false;
 
-        string pasta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "REPO DE MUSICAS");
-        Directory.CreateDirectory(pasta);
+        string pasta = Pasta.Musicas(this);
         nucleo.SetVirtualHostNameToFolderMapping("karaoke-da-casa.example", Path.Combine(arquivos, "local"), CoreWebView2HostResourceAccessKind.DenyCors);
         // Listas de palavras e de estilos, as mesmas do Karaokasa na TV. Sem elas o programa funciona, só sem esses recursos.
         string listas = Path.Combine(arquivos, "tv"), estilos = Path.Combine(listas, "estilos.txt");
         if (Directory.Exists(listas)) nucleo.SetVirtualHostNameToFolderMapping("listas-do-karaoke.example", listas, CoreWebView2HostResourceAccessKind.Allow);
-        nucleo.SetVirtualHostNameToFolderMapping("musicas-do-karaoke.example", pasta, CoreWebView2HostResourceAccessKind.Allow);
+        if (Directory.Exists(pasta)) nucleo.SetVirtualHostNameToFolderMapping("musicas-do-karaoke.example", pasta, CoreWebView2HostResourceAccessKind.Allow);
 
         // Links de anúncios e outros sites abrem no navegador normal.
         nucleo.NewWindowRequested += (s, e) => { e.Handled = true; if (e.IsUserInitiated) AbrirFora(e.Uri); };
@@ -136,7 +135,7 @@ class Janela : Form
             switch (e.WebMessageAsJson)
             {
                 case "\"telaCheia\"": AlternarTelaCheia(); break;
-                case "\"abrirPasta\"": Process.Start("explorer.exe", "\"" + pasta + "\""); break;
+                case "\"abrirPasta\"": if (Directory.Exists(pasta)) Process.Start("explorer.exe", "\"" + pasta + "\""); break;
                 case "\"musicas\"":
                     string lista = await System.Threading.Tasks.Task.Run(() => ListarMusicas(pasta, estilos));
                     nucleo.PostWebMessageAsJson(lista);

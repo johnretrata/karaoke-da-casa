@@ -380,7 +380,7 @@
   const botao = (titulo, nota, aoClicar) => el('button', { className: 'cartao', aoClicar }, el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: nota })));
   // Com milhares de músicas, a lista cresce aos poucos.
   function listar(resto) {
-    const abrir = botao('Abrir a pasta', 'REPO DE MUSICAS', () => pedir('abrirPasta'));
+    const abrir = botao('Abrir a pasta', 'Onde ficam as suas músicas', () => pedir('abrirPasta'));
     const mais = botao('Mostrar mais', '', () => {
       mais.before(...resto.splice(0, 300).map(cartaoDaPasta));
       mais.hidden = !resto.length;
