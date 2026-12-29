@@ -115,7 +115,7 @@ class Servidor
             if (p == null) return;
             if (p.Caminho.StartsWith("/motor/")) { if (IPAddress.IsLoopback(quem) && p["chave"] == Chave) Motor(s, p); else Responder(s, "403 Forbidden"); return; }
             if (p.Metodo == "POST" && p.Caminho == "/relato") { oficina.Vi(p.Quem); Anotar(quem + " " + LerTexto(s, p, 4000)); Responder(s, "204 No Content", null); return; }
-            if (p.Metodo == "POST" && p.Caminho == "/sugestoes") { Sugestoes(s, LerTexto(s, p, 40000)); return; }
+            if (p.Metodo == "POST" && p.Caminho == "/sugestoes") { Sugestoes(s, p, LerTexto(s, p, 40000)); return; }
             if (p.Metodo != "GET" && p.Metodo != "HEAD") { Responder(s, "405 Method Not Allowed"); return; }
 
             oficina.Vi(p.Quem);
@@ -124,6 +124,7 @@ class Servidor
             {
                 case "/": Visita?.Invoke(); Arquivo(s, p, paginas["/tv/index.html"]); return;
                 case "/ligacao": Ligacao(s, ((IPEndPoint)c.Client.LocalEndPoint).Address.ToString()); return;
+                case "/estilos": Json(s, musicas == null ? "{\"lendo\":true}" : "{\"estilos\":{" + string.Join(",", musicas.Contar().Select(e => Texto(e.Key) + ":" + e.Value)) + "}}"); return;
                 case "/buscar": Buscar(s, p, musicas); return;
                 case "/preparar": Preparar(s, p, musicas); return;
                 case "/som":
@@ -149,16 +150,31 @@ class Servidor
     {
         if (musicas == null) { Json(s, "{\"lendo\":true}"); return; }
         var achadas = musicas.Buscar(p["q"]);
-        int pagina = Math.Max(0, p.Numero("p"));
-        Json(s, "{\"total\":" + achadas.Count + ",\"musicas\":" + Lista(achadas.Skip(pagina * Musicas.PorPagina).Take(Musicas.PorPagina)) + "}");
+        Pagina(s, p, achadas, 0);
     }
 
-    void Sugestoes(Stream s, string texto)
+    // Uma página da lista. Com "letra", é a página em que essa letra começa; "desde" é onde a ordem alfabética começa.
+    static void Pagina(Stream s, Pedido p, List<Musica> lista, int desde)
+    {
+        int porPagina = p.Numero("n") < 1 ? 10 : Math.Min(60, p.Numero("n")), pagina = Math.Max(0, p.Numero("p"));
+        string letra = Musicas.Simples(p["letra"]);
+        if (letra.Length == 1)
+        {
+            int i = lista.FindIndex(desde, m => string.CompareOrdinal(m.Busca, " " + letra) >= 0);
+            pagina = (i < 0 ? lista.Count - 1 : i) / porPagina;
+        }
+        Json(s, "{\"total\":" + lista.Count + ",\"p\":" + pagina + ",\"musicas\":" + Lista(lista.Skip(pagina * porPagina).Take(porPagina)) + "}");
+    }
+
+    // As sugestões que existem na pasta e, depois delas, todas as outras do mesmo estilo.
+    void Sugestoes(Stream s, Pedido p, string texto)
     {
         var musicas = Musicas;
         if (musicas == null) { Json(s, "{\"lendo\":true}"); return; }
-        var achadas = texto.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Take(200).Select(musicas.Sugestao).Where(m => m != null).Distinct();
-        Json(s, "{\"musicas\":" + Lista(achadas) + "}");
+        var achadas = texto.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Take(200).Select(musicas.Sugestao).Where(m => m != null).Distinct().ToList();
+        int sugeridas = achadas.Count;
+        if (p["estilo"] != "") achadas = achadas.Union(musicas.Todas.Where(m => m.Estilos.Contains(p["estilo"]))).ToList();
+        Pagina(s, p, achadas, Math.Min(sugeridas, achadas.Count));
     }
 
     void Preparar(Stream s, Pedido p, Musicas musicas)

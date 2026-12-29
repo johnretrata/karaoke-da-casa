@@ -9,7 +9,7 @@
     <Product>Karaokê na TV</Product>
     <AssemblyTitle>Karaokê na TV</AssemblyTitle>
     <Company>Karaokê da Casa</Company>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon>karaoke.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>

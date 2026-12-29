@@ -6,6 +6,7 @@ Abra `KaraokeNaTV.exe` no PC e digite na TV o endereço que aparece. Em casa, a 
 
 - O PC prepara o som em cada tom, transpondo as notas; a TV só toca. Os tons vizinhos e a próxima da fila são preparados durante a música.
 - **Ajustes** adianta ou atrasa a letra (o padrão é 1,1 s antes do som) e escolhe a qualidade do som: Alta (WAV, uns 10 MB por minuto), Leve (Opus a 160 kbps, pouco mais de 1 MB por minuto) ou Automática (Alta em casa, Leve fora). Quem comprime é o codificador do próprio WebView2; nenhum outro foi incluído.
+- Cada tópico traz as sugestões e, em seguida, todas as músicas da pasta daquele estilo. O estilo vem do artista, pela lista de `arquivos/tv/estilos.txt`, que pode ser editada. As pastas com "internacional" ou "gospel" no nome também contam.
 - Vários aparelhos podem usar ao mesmo tempo, cada um com a sua música, tom e fila.
 - `KaraokeNaTV.exe` fica ao lado de `Karaoke.exe` e usa a mesma pasta `arquivos`. Só lê a `REPO DE MUSICAS`.
 - Só endereços de rede particular são atendidos. Os sons preparados ficam em `%LocalAppData%\KaraokeNaTV` e são apagados ao fechar. O registro de erros e do desempenho da TV fica no mesmo lugar, em `registro.txt`.

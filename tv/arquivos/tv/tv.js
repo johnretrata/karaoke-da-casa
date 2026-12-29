@@ -1,7 +1,7 @@
 // Tela do karaokê na TV e no celular. O PC prepara o som em cada tom; o aparelho só toca e pinta a letra.
 (function () {
   'use strict';
-  var TOM_MAX = 7, POR_PAGINA = 10;
+  var TOM_MAX = 7, POR_PAGINA = innerHeight > innerWidth || innerHeight <= 500 ? 40 : 10; // no celular a lista rola
   var id = function (x) { return document.getElementById(x); };
   var som = id('som'), letra = id('letra'), recado = id('recado'), campo = id('campo');
   // tocando: { m, titulo, tom, letra }; tom é o que se ouve, querido é o que foi pedido.
@@ -308,7 +308,7 @@
   }
 
   /* ---------- busca ---------- */
-  var vez = 0, pagina = 0, texto = '', sugeridas = null;
+  var PRIMEIRO = Object.keys(SUGESTOES)[0], vez = 0, pagina = 0, texto = '', topico = null;
   function mostrar(musicas) {
     var caixa = id('musicas');
     caixa.textContent = '';
@@ -333,36 +333,25 @@
       }, function () { if (minha === vez) id('aviso').textContent = SEM_PC; }, corpo);
     })();
   }
-  function mostrarPaginas(p, total) {
-    var paginas = Math.ceil(total / POR_PAGINA);
-    pagina = p;
-    id('paginas').className = paginas > 1 ? 'linha' : 'linha oculto';
-    id('qual').textContent = 'Página ' + (p + 1) + ' de ' + paginas;
-    id('anterior').disabled = p <= 0;
-    id('proxima').disabled = p + 1 >= paginas;
-    id('meio').scrollTop = 0;
+  // Mostra uma página da busca ou do tópico aberto. "letra" pula para onde ela começa.
+  function virar(p, letra) {
+    var pedido = 'n=' + POR_PAGINA + (letra ? '&letra=' + letra : '&p=' + p), temEstilo = topico && topico !== PRIMEIRO;
+    consultar(topico ? 'sugestoes?' + pedido + (temEstilo ? '&estilo=' + encodeURIComponent(topico) : '') : 'buscar?q=' + encodeURIComponent(texto) + '&' + pedido,
+      topico ? (SUGESTOES[topico] || []).join('\n') : undefined, function (r) {
+        var paginas = Math.ceil(r.total / POR_PAGINA);
+        pagina = r.p;
+        mostrar(r.musicas);
+        id('paginas').className = paginas > 1 ? 'linha' : 'linha oculto';
+        id('letras').className = r.total > 60 ? '' : 'oculto';
+        id('qual').textContent = 'Página ' + (pagina + 1) + ' de ' + paginas + (r.total > 60 ? ' (' + r.total + ' músicas)' : '');
+        id('anterior').disabled = pagina <= 0;
+        id('proxima').disabled = pagina + 1 >= paginas;
+        id('meio').scrollTop = 0;
+        if (!r.total) id('aviso').textContent = topico ? 'Nenhuma destas está na pasta. Use a busca.' : 'Nada encontrado. Tente só uma palavra da música ou do cantor.';
+      });
   }
-  function buscar(p) {
-    sugeridas = null;
-    marcar(texto ? '' : 'Todas');
-    consultar('buscar?q=' + encodeURIComponent(texto) + '&p=' + p, undefined, function (r) {
-      mostrar(r.musicas);
-      mostrarPaginas(p, r.total);
-      if (!r.total) id('aviso').textContent = 'Nada encontrado. Tente só uma palavra da música ou do cantor.';
-    });
-  }
-  // As sugestões vêm todas de uma vez; as páginas são só para caber na tela.
-  function verSugeridas(p) { mostrar(sugeridas.slice(p * POR_PAGINA)); mostrarPaginas(p, sugeridas.length); }
-  function virar(p) { if (sugeridas) verSugeridas(p); else buscar(p); }
-  function grupo(nome) {
-    marcar(nome);
-    id('paginas').className = 'linha oculto';
-    consultar('sugestoes', SUGESTOES[nome].join('\n'), function (r) {
-      sugeridas = r.musicas;
-      verSugeridas(0);
-      if (!r.musicas.length) id('aviso').textContent = 'Nenhuma destas está na pasta. Use a busca.';
-    });
-  }
+  function buscar(p) { topico = null; marcar(texto ? '' : 'Todas'); virar(p); }
+  function grupo(nome) { topico = nome; marcar(nome); virar(0); }
   var tempoBusca, buscado = '';
   function buscarAgora() {
     clearTimeout(tempoBusca);
@@ -376,11 +365,28 @@
   id('procurar').onclick = buscarAgora;
   id('anterior').onclick = function () { virar(pagina - 1); };
   id('proxima').onclick = function () { virar(pagina + 1); };
-  Object.keys(SUGESTOES).concat('Todas').forEach(function (nome) {
+  function porGrupo(nome, antes) {
     var b = document.createElement('button');
     b.textContent = nome;
     b.onclick = function () { campo.value = texto = buscado = ''; if (nome === 'Todas') buscar(0); else grupo(nome); };
-    id('grupos').appendChild(b);
+    id('grupos').insertBefore(b, antes || null);
+    return b;
+  }
+  Object.keys(SUGESTOES).forEach(function (nome) { porGrupo(nome); });
+  var todas = porGrupo('Todas');
+  // Tópicos que só existem na pasta, como Gospel, aparecem quando há músicas deles.
+  (function perguntarEstilos() {
+    pedir('estilos', function (r) {
+      if (r.lendo) { setTimeout(perguntarEstilos, 1500); return; }
+      Object.keys(r.estilos).forEach(function (nome) { if (!SUGESTOES[nome]) porGrupo(nome, todas); });
+    }, function () { /* ficam só os tópicos de sempre */ });
+  })();
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (l) {
+    var b = document.createElement('button');
+    b.textContent = l;
+    b.setAttribute('aria-label', 'Ir para a letra ' + l);
+    b.onclick = function () { virar(0, l); };
+    id('letras').appendChild(b);
   });
 
   /* ---------- botões e controle remoto ---------- */

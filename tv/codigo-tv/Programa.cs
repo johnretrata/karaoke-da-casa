@@ -79,8 +79,9 @@ class Janela : Form
 #endif
                 string pasta = Path.Combine(aqui, "REPO DE MUSICAS");
                 Directory.CreateDirectory(pasta);
-                var lista = await Task.Run(() => new Musicas(pasta));
+                var lista = await Task.Run(() => new Musicas(pasta, Path.Combine(aqui, "arquivos", "tv", "estilos.txt")));
                 servidor.Musicas = lista;
+                servidor.Anotar("estilos: " + string.Join(", ", lista.Contar().Select(x => x.Key + " " + x.Value)) + ", sem estilo " + lista.Todas.Count(m => m.Estilos.Count == 0) + ". Maiores sem estilo: " + lista.SemEstilo(150));
                 musicas.Text = lista.Todas.Count == 0 ? "Nenhuma música KAR na pasta REPO DE MUSICAS" : lista.Todas.Count.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) + " músicas prontas para cantar";
             }
             catch (Exception erro)
