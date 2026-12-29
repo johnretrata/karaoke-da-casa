@@ -9,7 +9,7 @@
     <Product>Karaokasa</Product>
     <AssemblyTitle>Karaokasa</AssemblyTitle>
     <Company>Karaokasa</Company>
-    <Version>1.5.1</Version>
+    <Version>1.5.2</Version>
     <ApplicationIcon>karaoke.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>

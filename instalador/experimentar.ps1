@@ -29,11 +29,23 @@ Fotografar tv
 if (Test-Path $registro) { Get-Content $registro -Encoding utf8 }
 Conferir 'Karaokasa na TV lê a pasta escolhida' (Select-String 'Internacional 1' $registro -Quiet)
 
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
 $pc = Start-Process "$app\Karaoke.exe" -PassThru
 Start-Sleep 20
 $pc.Refresh(); Fotografar pc
 "janela: $($pc.MainWindowTitle)"
 Conferir 'Karaokasa abre com o WebView2' (-not $pc.HasExited -and (Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -Match 'KaraokeDaCasa'))
+# Pede a lista de músicas pelo mesmo caminho que a tela do karaokê usa.
+$js = "new Promise(r => { addEventListener('karaoke-musicas', e => r(e.detail)); dispatchEvent(new CustomEvent('karaoke-pedir', { detail: 'musicas' })); setTimeout(() => r('sem resposta'), 15000); })"
+$pagina = (Invoke-RestMethod http://127.0.0.1:9333/json) | Where-Object type -EQ page | Select-Object -First 1
+"página: $($pagina.url)"
+$ws = [Net.WebSockets.ClientWebSocket]::new(); $nada = [Threading.CancellationToken]::None
+$ws.ConnectAsync($pagina.webSocketDebuggerUrl, $nada).Wait()
+$pedido = @{ id = 1; method = 'Runtime.evaluate'; params = @{ expression = $js; awaitPromise = $true; returnByValue = $true } } | ConvertTo-Json -Compress
+$ws.SendAsync([Text.Encoding]::UTF8.GetBytes($pedido), 'Text', $true, $nada).Wait()
+$b = [byte[]]::new(65536); $n = $ws.ReceiveAsync($b, $nada).Result.Count
+$resposta = [Text.Encoding]::UTF8.GetString($b, 0, $n); $resposta
+Conferir 'Karaokasa lê a pasta escolhida' ($resposta -match 'Take On Me\.kar')
 Conferir 'não instala com o programa aberto' ((Instalar '') -eq 2)
 $tv, $pc | ForEach-Object { $_.CloseMainWindow() | Out-Null; if (-not $_.WaitForExit(10000)) { $_.Kill() } }
 Start-Sleep 3
