@@ -1,9 +1,9 @@
 {
   "android": {
-    "codigo": 8,
-    "versao": "0.5.0",
-    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaokasa-0.5.0.apk",
-    "sha256": "04c8fc9c5a9aa3d8da8dcd86782d845d405ae394d95c93c5f65519f92ded869f",
-    "novidades": "Convide pelo QR code também na aba YouTube: outros celulares colocam músicas na fila e mandam emojis."
+    "codigo": 9,
+    "versao": "0.6.0",
+    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaokasa-0.6.0.apk",
+    "sha256": "adbd1d6dab5e2be7f8183f03c2f5a5b20c738c89d17879f618a57e72e676a333",
+    "novidades": "Convidar com QR code agora funciona só com o celular, sem o PC."
   }
 }
