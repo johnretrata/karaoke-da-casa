@@ -6,7 +6,7 @@ O botão "Músicas do PC" abre, pela rede de casa, as músicas que o programa Ka
 
 O app não baixa vídeos, não bloqueia anúncios e não guarda senhas. A fila e os tons ficam só no aparelho.
 
-Ao abrir, o app procura uma versão nova neste repositório (`versoes.json`) e oferece para instalar. Dá para procurar também pelo botão no fim da lista. O Android só aceita a atualização se ela tiver a mesma assinatura do app instalado.
+Ao abrir, o app procura uma versão nova neste repositório (`versoes.json`, no ramo `versoes`) e oferece para instalar. Dá para procurar também pelo botão no fim da lista. O Android só aceita a atualização se ela tiver a mesma assinatura do app instalado.
 
 ## Como gerar
 

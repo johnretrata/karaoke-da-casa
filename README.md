@@ -10,7 +10,7 @@ Karaokê para cantar em casa, com busca, fila e **mudança de tom** de -7 a +7.
 
 ## Instalar no Android
 
-Baixe o arquivo `.apk` em [Releases](https://github.com/johnretrata/karaoke-da-casa/releases) e abra no celular (Android 8 ou mais novo). A partir da versão 0.4.0, o próprio app avisa quando sai uma versão nova e instala.
+Baixe o arquivo `.apk` mais novo no [ramo `versoes`](https://github.com/johnretrata/karaoke-da-casa/tree/versoes) e abra no celular (Android 8 ou mais novo). A partir da versão 0.4.0, o próprio app avisa quando sai uma versão nova e instala.
 
 ## Bom saber
 
@@ -20,8 +20,7 @@ Baixe o arquivo `.apk` em [Releases](https://github.com/johnretrata/karaoke-da-c
 ## Publicar uma versão do Android
 
 1. Aumente `versionCode` e `versionName` em `android/app/build.gradle` e gere o arquivo assinado com a mesma chave de sempre. Sem ela, o Android recusa a atualização.
-2. Crie a release `android-vX.Y.Z` com o arquivo `.apk`.
-3. Só então atualize `versoes.json`, com o `codigo`, a `versao`, o endereço, o SHA-256 e as novidades. É esse arquivo que os aparelhos consultam.
+2. No ramo `versoes`, coloque o `.apk` e atualize `versoes.json` no mesmo envio, com o `codigo`, a `versao`, o endereço, o SHA-256 e as novidades. É esse arquivo que os aparelhos consultam.
 
 ## Licença
 
