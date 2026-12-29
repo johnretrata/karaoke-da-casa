@@ -22,6 +22,14 @@ Baixe o arquivo `.apk` mais novo no [ramo `versoes`](https://github.com/johnretr
 1. Aumente `versionCode` e `versionName` em `android/app/build.gradle` e gere o arquivo assinado com a mesma chave de sempre. Sem ela, o Android recusa a atualização.
 2. No ramo `versoes`, coloque o `.apk` e atualize `versoes.json` no mesmo envio, com o `codigo`, a `versao`, o endereço, o SHA-256 e as novidades. É esse arquivo que os aparelhos consultam.
 
+## Publicar os programas do PC
+
+`Karaoke.exe` e `KaraokeNaTV.exe` dividem a pasta `arquivos`, então saem sempre juntos. Ao abrir, eles leem `pc.txt` no ramo `versoes`, baixam só o que mudou e guardam o que foi trocado em `versoes-antigas`. A lista é assinada com a mesma chave do app.
+
+1. Aumente `Pacote` em `comum/Atualizador.cs` e compile os dois programas.
+2. Monte uma pasta como a do PC, com os dois programas e `arquivos`, sem músicas.
+3. Rode `comum/publicar_pc.py` e envie o ramo `versoes`.
+
 ## Licença
 
 Código próprio: [MIT](LICENSE). O material de terceiros mantém as licenças dele: veja [`windows`](windows/LICENCAS-DE-TERCEIROS.txt), [`android`](android/LICENCAS-DE-TERCEIROS.txt) e [`tv`](tv/LICENCAS-DE-TERCEIROS.txt).

@@ -17,9 +17,9 @@ static class Programa
     [STAThread]
     static void Main()
     {
-        using (new Mutex(true, "KaraokeDaCasaNaTV", out bool primeiro))
+        using (var vez = new Mutex(true, "KaraokeDaCasaNaTV", out bool primeiro))
         {
-            if (!primeiro) return; // já está aberto
+            if (!primeiro && !Atualizador.EsperarAntigo(vez)) return; // já está aberto
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             try { Application.Run(new Janela()); }
@@ -52,12 +52,15 @@ class Janela : Form
         Text = Programa.Nome;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Color.FromArgb(7, 22, 102);
-        ClientSize = new Size(900, 550);
+        ClientSize = new Size(900, 590);
         StartPosition = FormStartPosition.CenterScreen;
 
         estado = Linha("Esperando a TV ou o celular abrir o endereço…", 16f, 60, Color.White);
         musicas = Linha("Lendo a pasta de músicas…", 14f, 50, Claro);
         string outros = enderecos.Count > 1 ? "\nSe não abrir, tente: " + string.Join("  ou  ", enderecos.Skip(1).Take(2)) : "";
+        var versao = Linha("Versão " + Application.ProductVersion.Split('+')[0] + " · Procurar atualização", 11f, 40, Claro);
+        versao.Cursor = Cursors.Hand;
+        versao.Click += async (s, e) => await Atualizador.Procurar(this, true);
         var linhas = new Control[]
         {
             Linha("No navegador da TV ou do celular, digite este endereço:", 18f, 80, Color.White),
@@ -66,6 +69,7 @@ class Janela : Form
             musicas,
             Linha("Em casa, a TV ou o celular precisa estar na mesma rede do PC.\nSe o Windows perguntar sobre o firewall, clique em Permitir." + outros + zeroTier, 13f, 140, Claro),
             Linha("Deixe esta janela aberta enquanto canta. Pode minimizar.", 13f, 60, Claro),
+            versao,
         };
         Controls.AddRange(linhas.Reverse().ToArray()); // no Dock.Top, o último adicionado fica em cima
         servidor.Visita += () => NaTela(() => { estado.Text = "Conectado! Agora é só escolher a música."; estado.ForeColor = Amarelo; });
@@ -90,6 +94,7 @@ class Janela : Form
                 musicas.Text = "Não consegui preparar as músicas: " + erro.Message;
                 musicas.ForeColor = Amarelo;
             }
+            await Atualizador.Procurar(this, false);
         };
     }
 
