@@ -1,13 +1,13 @@
-noc23UgaWMBwf70wupbDJALZzhndwTdW1Lh6ryol5LiMrvriFcIwc3E1IUE+y6iJ1nknnoV5dXWDib1XNUGg515+mzrxcqIOb2XSGTdGS4BroAiYot6o70+eMk5hj5hUF+BPSl3xCalyJhrtfzI2axdYBfuDzrOfm6FU8yFIicDaf8LzGEA0kpIMhN1AQE1576UexQeF0StPGFlFC/Kpbe9bL/EfcAulR7Te9AbgewF0QJeb380yXhrpMDl6LaXdaH4E+9KIxDUYUbD6sOfM3hljLlm9mXtP+ebT1oGsFFtSbhoo8gYCQzfoOyIH6+2YlMNNRSc52FvvYddk9i8KRaHTQT4PleyEG+jXjTUECaosdytZYADlwgCP2E81gdI+GKCZTU0W5jN9Sv0+QNbc5YMiLZKr8V+nDdAXpnk9yjQS/KVurqwpVTVDpoX8OCe9NW/BQfepJex1vUTxLYZlEkrROsJZr+D3P/gGXSSFXLyKJhIL8bU9NE7xJ74NszBk
+aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WIcQKGpGdhdlnDcNPe+xmBtQdWhUHKZ2K6ath/j1jbVIqz2Dzld5xdk/fotY5C1fwuudPwBSkUBrqUe+2fsaFsbOIN9lTLok5g6y2MVdruFz/QcQVoxYibW7zuXojrm1S3c+78cjmh4HUeoEAs/V5UpBCYg0Bqiq+4dvEH/smEpcqcKbBTgMsc8JJVq2CZELvhLp1T1sqRYwqnfEX56evR9AMINu606iUlK5E1u1EW/1xJ8idoTdt8MFt0RWNrYFu8WjFmiW0pQlgtIvk9JaRQGVaO7n2g2JrgbUGKHtSxTMkL4vRfga4Q0jvLYXJGmYILG/6VDLVlGwPiDaacjEgYRNq1w0s/HDRoDzV0S0ZYYH4K2tJb0su9afNjxf23eqoArRqyauHg9fPz04G9QO1Sl/oXk56rO0QCA0ZZhhjFifYFPrXI
 {
- "pacote": 4,
- "versao": "Karaokasa 1.5.3 e TV 1.2.4",
- "novidades": "Em Minhas músicas, saiu o aviso com as contagens de arquivos. A barra de baixo não aparece mais vazia, com um botão sem nome, quando não há música tocando.",
+ "pacote": 5,
+ "versao": "Karaokasa 1.5.4 e TV 1.2.5",
+ "novidades": "Conserta o arquivo da fila e dos tons quando ele estraga. Era por isso que aparecia \"Música\" no lugar do nome e as músicas da pasta ficavam paradas em \"Preparando\".",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "c1fb1c8c5d0e579794e44bc84be726fb1ca2c79ac8b1ece09d372b595870a7ab",
-   "tamanho": 55296
+   "sha256": "517fa1899f33b7e1c4a4ad1eb5384389aac9b3b82e11065bbcf2d66e62433084",
+   "tamanho": 56320
   },
   {
    "nome": "Karaoke.exe.config",
@@ -16,7 +16,7 @@ noc23UgaWMBwf70wupbDJALZzhndwTdW1Lh6ryol5LiMrvriFcIwc3E1IUE+y6iJ1nknnoV5dXWDib1X
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "4a2149d39aa38425ad90f2d1b2dde5ce27bb5b600dafa5c81bc525ca1248683a",
+   "sha256": "df701b57b045f56ba8ee4ef49e8275b01bf8daac46449a7452cf6c5c120a2773",
    "tamanho": 77312
   },
   {
@@ -86,12 +86,12 @@ noc23UgaWMBwf70wupbDJALZzhndwTdW1Lh6ryol5LiMrvriFcIwc3E1IUE+y6iJ1nknnoV5dXWDib1X
   },
   {
    "nome": "arquivos/extensao/karaoke.js",
-   "sha256": "8e51b27f0b12d469a20afca008b0f54193f3569eb44da12fc0cb58de1ef435c0",
-   "tamanho": 36666
+   "sha256": "52d6dcfbf6de82bd738c21f7b934ee7bf8145663ef992ce3e1dede4f8c884b6f",
+   "tamanho": 36734
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "4d9ef6db0dc0fba2e9c13de86702e52342f40886c82fb60a5e62684b89a152b7",
+   "sha256": "489def3d28d18f794e45bf96a06731b3bd840b2acddf92d13ce1b38b556dd45c",
    "tamanho": 965
   },
   {
