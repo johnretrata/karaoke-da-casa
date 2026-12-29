@@ -1,0 +1,168 @@
+g6jDhOCBeEqPyn3klm3skkkzPemSafbZM0s8s1gtEEmntOHJzYxXQC+3SuCcwwnmsd5+uPmdSx+WeGVCnHi9CNctSBPITkNWoutidgHrz55vlK4tzWnOVr3a1R3A4cKTBQNPgEHwOc9zibAg+KoW1KLg9RgxFJi4Hxc/6nPHOeu+Mf5fPJ0d3VTtbynT1Pxp6Koz9TizUw8CE0wqWQ6oeEQgjgbAKOhhYdivdYl07kBrOyEhygiG84DeX1v4NHJ3K06yk2Sb6yFouk7gwaKFukiTiwBPe9S5y92LBvy9JOo+OWiXgSJu9bq/U3DCrgnlz0eZ06i9uAOdsJ75E3tVSYx0+B4X9dwnWKU7B8zS3XbefPWba6HiARLYr7SmIBgIcjle0BKc/o2/ymsBhqPaGzn+ngQIvg3l99+uyAzZX8sbke9amHX6GRwaFbXaJ978dpVvvWKmh8X9CCnzzcXEue4fFf7zH9AZoT7SoFsak4+1Rl4qzbT9LWs9KrwIYPEM
+{
+ "pacote": 2,
+ "versao": "Karaokasa 1.5.1 e TV 1.2.2",
+ "novidades": "O karaokê agora se chama Karaokasa. As letras que saíam em uma linha só, bem pequena, agora saem em linhas normais. Há mais artistas nos estilos e três tópicos novos: Pop nacional, Infantil e Carnaval.",
+ "arquivos": [
+  {
+   "nome": "Karaoke.exe",
+   "sha256": "f838b1a04b7fad28e3579cbf09b5bf8a8612216ae60072400c3b812edbda9a60",
+   "tamanho": 53248
+  },
+  {
+   "nome": "Karaoke.exe.config",
+   "sha256": "5f4f9ec32ee41b870d13ac56a9a253c3a4e7b01b110286ba134b384dc27c4382",
+   "tamanho": 488
+  },
+  {
+   "nome": "KaraokeNaTV.exe",
+   "sha256": "ecb513b18030a134fca69e22d0ef2a8ecc58489314bd5ba0a4b1899f9165823d",
+   "tamanho": 75264
+  },
+  {
+   "nome": "KaraokeNaTV.exe.config",
+   "sha256": "5f4f9ec32ee41b870d13ac56a9a253c3a4e7b01b110286ba134b384dc27c4382",
+   "tamanho": 488
+  },
+  {
+   "nome": "LEIA-ME-TV.md",
+   "sha256": "04e8d71952ae50dc4f727f43a4d436ff4e66d15f850bf7739b40789041d4ac1f",
+   "tamanho": 2010
+  },
+  {
+   "nome": "LICENCAS-DE-TERCEIROS.txt",
+   "sha256": "c0828750fb52acfe4259140cde63ba275ec5dabb98e030524f1a87bb6d3784e4",
+   "tamanho": 18198
+  },
+  {
+   "nome": "LICENSE",
+   "sha256": "46de52fa52bde57da0de7944fcaddf37cfea2691f2d1e3e8d2336907c87629e2",
+   "tamanho": 1066
+  },
+  {
+   "nome": "README.md",
+   "sha256": "b912d15637194d9c740fd83a4ec36cc739999ba6be8bf74eb00e771e50f8f809",
+   "tamanho": 3875
+  },
+  {
+   "nome": "arquivos/Microsoft.Web.WebView2.Core.dll",
+   "sha256": "93698a7f03ad4eb61e011223bb705e3c1a2a8b8d0585208b0db3fb09c6367816",
+   "tamanho": 713072
+  },
+  {
+   "nome": "arquivos/Microsoft.Web.WebView2.WinForms.dll",
+   "sha256": "ef557532dbb4c668cb3a0d56b8aae45266ec7a2e175da6c20180abf9a97787e0",
+   "tamanho": 38768
+  },
+  {
+   "nome": "arquivos/WebView2Loader.dll",
+   "sha256": "dd047a017443d2464760e48a135908e95a87d4b2a08e12e2b60ce54d94596044",
+   "tamanho": 195440
+  },
+  {
+   "nome": "arquivos/extensao/cdg.js",
+   "sha256": "d10fc7d636ee96d195143215780fceb30568fc5b04e4de765b7b95d011e15390",
+   "tamanho": 3487
+  },
+  {
+   "nome": "arquivos/extensao/fundo.js",
+   "sha256": "18c15a425c0f51e873b5735f9bb5b76d6d7b5cb540953fa04bb6e02c6d1f470a",
+   "tamanho": 522
+  },
+  {
+   "nome": "arquivos/extensao/icone128.png",
+   "sha256": "c0ba99e8148fd15f5ad78cbe3c6f7ddf4fb630cb6124b52017dfa0437007137b",
+   "tamanho": 3604
+  },
+  {
+   "nome": "arquivos/extensao/icone16.png",
+   "sha256": "48e1b0409f32bdb75792aa4ee695f53b6a25acb8737638692a181c8371339705",
+   "tamanho": 544
+  },
+  {
+   "nome": "arquivos/extensao/icone48.png",
+   "sha256": "ee0f731a24f61645ee72375f97ed9bdc8c1f0604bedefad034e95a70890316c2",
+   "tamanho": 1507
+  },
+  {
+   "nome": "arquivos/extensao/karaoke.js",
+   "sha256": "9fc4a7742d9e5d64a7739ffed9e4d6c09dab866bec8f638c158a8d1b258fd50f",
+   "tamanho": 35415
+  },
+  {
+   "nome": "arquivos/extensao/manifest.json",
+   "sha256": "9b5d1ec3d8aab9b2b8f4a44fe5c1a2b6a9ef6487e210846710ae2371434d5bb2",
+   "tamanho": 965
+  },
+  {
+   "nome": "arquivos/extensao/stretch.js",
+   "sha256": "fe0e23b6bb5dbffb231a91e7dc39f9d2a7d10c7f793fb0237d819ca748f7f778",
+   "tamanho": 113781
+  },
+  {
+   "nome": "arquivos/extensao/sugestoes.js",
+   "sha256": "94ae971691fb3f52e03a8bc046a9f9d72b5fa1d59bff14313cd2f50eb873bcca",
+   "tamanho": 14816
+  },
+  {
+   "nome": "arquivos/extensao/tom.js",
+   "sha256": "8e5ffa471b4c42e6b37411df9b3629937facf82215ad8474b896074b798c5d98",
+   "tamanho": 1752
+  },
+  {
+   "nome": "arquivos/local/instrumentos.1",
+   "sha256": "1b8255bd7f8b10645d7f70fba4e201581885f13879d6f30f743c1b4081bc51b6",
+   "tamanho": 16159698
+  },
+  {
+   "nome": "arquivos/local/instrumentos.2",
+   "sha256": "a6e78c7c81c4c67816e8fbea2586f5c943429021bdff1dcd20528d9e5c5f76b2",
+   "tamanho": 16159698
+  },
+  {
+   "nome": "arquivos/local/kar-som.js",
+   "sha256": "f838e804806a50ba5e759a678d3778ae9d6d018cf5dfd721d09ef78b3b10e6f0",
+   "tamanho": 808991
+  },
+  {
+   "nome": "arquivos/local/tocar.html",
+   "sha256": "ec762581baad0cf1e1efc60dbb837d56534885663dcf0657c7661dc3bb662252",
+   "tamanho": 1221
+  },
+  {
+   "nome": "arquivos/local/tocar.js",
+   "sha256": "79df35de410365b47ddb97e29810e9f35e012bef1b27b02504959500116bdde1",
+   "tamanho": 3273
+  },
+  {
+   "nome": "arquivos/tv/estilos.txt",
+   "sha256": "45877606bd8b1359e639a01cbbbf807b770f0b1ccadc471ef1cd3e55d95cc3a2",
+   "tamanho": 17709
+  },
+  {
+   "nome": "arquivos/tv/index.html",
+   "sha256": "63626f4abf9df5a9683667417e1f09192ad80b4014b46913eedea9c7ef8c2dec",
+   "tamanho": 10158
+  },
+  {
+   "nome": "arquivos/tv/motor-som.js",
+   "sha256": "1cf302af75e54198f062caecbdc239810d73ac189e9ca8ce01bee9f8772316c8",
+   "tamanho": 811521
+  },
+  {
+   "nome": "arquivos/tv/motor.html",
+   "sha256": "0966661d097ef57b6404d9233a1a4c0fcf4eef4fcba9d41d546ebb809c172867",
+   "tamanho": 2080
+  },
+  {
+   "nome": "arquivos/tv/palavras.txt",
+   "sha256": "e3a3d39172b29fae63324ba4bd4464b855fc376c2a381da0ebc16c210b64a2d3",
+   "tamanho": 1548358
+  },
+  {
+   "nome": "arquivos/tv/tv.js",
+   "sha256": "41efc63b87f5c03ed912cdb7ef2c0950f4413ec1cc985c6bc9dc1abec33b19c0",
+   "tamanho": 21972
+  }
+ ]
+}

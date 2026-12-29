@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaokasa</title>
+<!-- O app do celular até a versão 0.4.1 reconhece o PC pelo nome antigo: <title>Karaokê da Casa</title> -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #071666; color: #fff; font: 500 1.8vw/1.3 "Segoe UI", Roboto, Arial, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { border: .3vw solid transparent; border-radius: .9vw; background: #1a34b8; cursor: pointer; padding: .8vw 1.25vw; white-space: nowrap; }
+  button:hover, button:focus, input:focus { outline: none; border-color: #ffd91a; }
+  button[disabled] { opacity: .35; }
+  .oculto { display: none !important; }
+  .amarelo { background: #ffd91a; color: #0b1440; font-weight: 700; }
+  .amarelo:hover, .amarelo:focus { border-color: #fff; }
+
+  #inicio { height: 100%; padding: 2vw 3vw; display: flex; flex-direction: column; }
+  #inicio.comBarra { padding-bottom: 8vw; }
+  .linha { display: flex; align-items: center; }
+  #campo { flex: 1; min-width: 0; height: 5vw; padding: 0 1.6vw; border: .3vw solid transparent; border-radius: 1vw; background: #fff; color: #0b1440; font-size: 2.2vw; margin-right: 1vw; }
+  #grupos { margin: 1.2vw 0 .8vw; }
+  #grupos button { font-size: 1.5vw; padding: .5vw 1.1vw; border-radius: 3vw; background: #0a1f8f; margin: 0 .5vw .5vw 0; }
+  #grupos .marcado { background: #ffd91a; color: #0b1440; font-weight: 700; }
+  #letras { display: flex; flex: none; margin-bottom: .6vw; }
+  #letras button { flex: 1; min-width: 0; padding: .25vw 0; margin-right: .3vw; border-width: .2vw; border-radius: .6vw; font-size: 1.4vw; background: #0a1f8f; }
+  #meio { flex: 1; min-height: 0; display: flex; }
+  #resultados { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #musicas { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: flex-start; }
+  #musicas button { width: calc(50% - .8vw); height: 17%; max-height: 5.4vw; margin: 0 .8vw .7vw 0; padding: 0 1.2vw; background: #0a1f8f; text-align: left; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 1.7vw; }
+  #paginas { justify-content: center; }
+  #paginas span { margin: 0 1.4vw; color: #b9c5ff; }
+  #aviso { padding: 1vw 0; color: #b9c5ff; font-size: 2vw; }
+  #fila { width: 25vw; margin-left: 1vw; padding: 1.2vw; border-radius: 1vw; background: #0a1f8f; overflow: hidden; }
+  #fila h2 { font-size: 1.8vw; margin-bottom: .6vw; }
+  #fila p { font-size: 1.5vw; color: #b9c5ff; }
+  #fila .linha { font-size: 1.5vw; padding: .3vw 0; border-top: 1px solid #1a34b8; }
+  #fila .linha span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: .5vw; }
+  #fila .linha button { padding: .2vw .9vw; }
+
+  #letra { position: absolute; top: 0; left: 0; right: 0; bottom: 9.4vw; padding: 1vw 3vw 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.3; }
+  #letra p { white-space: pre-wrap; }
+  #letra .cantada { color: #ffd91a; }
+  #letra .depois { color: #93a3ee; font-size: .72em; }
+  #letra .depois:first-of-type { margin-top: .7em; }
+  #letra .espera { height: 1.2em; line-height: 1.2em; font-size: .5em; letter-spacing: .4em; color: #ffd91a; }
+  #barra { position: absolute; left: 0; right: 0; bottom: 0; height: 7vw; padding: 0 1.5vw; background: #0a1f8f; display: flex; align-items: center; }
+  #barra button { margin-right: .6vw; flex: none; padding: .8vw 1vw; }
+  #barra #menos, #barra #mais { font-size: 2.4vw; line-height: 1; width: 5vw; padding: 1vw 0; }
+  #valor { width: 11.5vw; flex: none; white-space: nowrap; text-align: center; font-weight: 700; margin-right: .7vw; }
+  #barra i { flex: 1; }
+  #nome { position: absolute; left: 3vw; right: 3vw; bottom: 7.2vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 1.4vw; color: #b9c5ff; }
+  #ajuste { position: absolute; right: 1.5vw; top: 1vw; padding: 1.2vw; border-radius: 1vw; background: #0a1f8f; border: .2vw solid #1a34b8; }
+  #ajuste p { margin-bottom: .8vw; font-size: 1.6vw; }
+  #ajuste { width: 36vw; }
+  #ajuste .botoes { display: flex; margin-bottom: 1.2vw; } #ajuste .botoes:last-child { margin-bottom: 0; }
+  #ajuste button { margin-right: .7vw; }
+  #ajuste #explica { font-size: 1.4vw; color: #b9c5ff; }
+  #recado { position: absolute; top: 1vw; left: 50%; transform: translateX(-50%); max-width: 80%; padding: .6vw 1.8vw; border-radius: 1vw; background: #ffd91a; color: #0b1440; font-size: 2vw; font-weight: 700; }
+  #recado:empty { display: none; }
+  .comLista ~ #recado { top: auto; bottom: 8vw; }
+  #tocador.oculto ~ #recado { top: auto; bottom: 2vw; }
+  .comLista #letra, .comLista #nome, .comLista #ajuste { display: none; }
+
+  /* Celular deitado */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #inicio { padding: 1.4vw 2vw; } #inicio.comBarra { padding-bottom: 7.6vw; }
+    #campo { height: 42px; }
+    #grupos { display: flex; overflow-x: auto; flex: none; scrollbar-width: none; } #grupos button { flex: none; min-height: 36px; margin-bottom: 0; }
+    #letras { overflow-x: auto; scrollbar-width: none; } #letras button { flex: 1 0 26px; min-height: 32px; }
+    #meio { overflow-y: auto; } #resultados { display: block; }
+    #musicas button { height: 44px; max-height: none; }
+    #fila { overflow-y: auto; flex: none; }
+    #ajuste { width: 48vw; }
+  }
+  /* Celular em pé */
+  @media (orientation: portrait) {
+    html, body { font-size: 16px; }
+    button { border-width: 2px; border-radius: 11px; padding: 10px 14px; touch-action: manipulation; }
+    #inicio { padding: 14px 16px; } #inicio.comBarra { padding-bottom: 186px; }
+    #campo { height: 52px; font-size: 18px; padding: 0 16px; border-width: 2px; border-radius: 14px; margin-right: 8px; } #procurar { height: 52px; }
+    #grupos { display: flex; overflow-x: auto; flex: none; scrollbar-width: none; margin: 12px -16px; padding: 0 16px; }
+    #grupos button { flex: none; font-size: 16px; padding: 8px 15px; border-radius: 99px; margin: 0 8px 0 0; }
+    #letras { overflow-x: auto; scrollbar-width: none; margin: 0 -16px 10px; padding: 0 16px; } #letras button { flex: none; width: 40px; padding: 7px 0; margin-right: 6px; border-width: 2px; border-radius: 9px; font-size: 16px; }
+    #meio { display: block; overflow-y: auto; } #resultados { display: block; }
+    #aviso { font-size: 17px; padding: 6px 0; } #aviso:empty { display: none; }
+    #musicas button { width: 100%; height: auto; min-height: 50px; max-height: none; margin: 0 0 8px; padding: 10px 14px; font-size: 17px; white-space: normal; }
+    #paginas { padding: 6px 0 12px; } #paginas span { margin: 0 10px; font-size: 15px; }
+    #fila { width: auto; margin: 6px 0 0; padding: 12px 14px; border-radius: 14px; }
+    #fila h2 { font-size: 18px; margin-bottom: 4px; } #fila p, #fila .linha { font-size: 16px; }
+    #fila .linha { padding: 6px 0; } #fila .linha button { padding: 6px 14px; }
+    #barra { height: 178px; padding: 0 12px; flex-wrap: wrap; align-content: center; gap: 8px; }
+    #barra i, #cheia { display: none; }
+    #barra button { margin: 0; flex: 1 1 28%; font-size: 15px; padding: 12px 4px; }
+    #barra #menos, #barra #mais { flex: 0 0 76px; width: 76px; font-size: 26px; padding: 8px 0; }
+    #valor { flex: 1 0 calc(100% - 170px); width: auto; font-size: 17px; margin: 0; }
+    #letra { bottom: 212px; } #letra p { font-size: 1.2em; } #letra .depois { font-size: .86em; } #nome { bottom: 182px; font-size: 14px; }
+    #ajuste { left: 10px; right: 10px; width: auto; top: 10px; padding: 16px; border-radius: 14px; border-width: 2px; }
+    #ajuste p { font-size: 17px; margin-bottom: 8px; } #ajuste .botoes { margin-bottom: 18px; } #ajuste button { flex: 1; margin-right: 8px; } #ajuste #explica { font-size: 15px; }
+    #recado { top: 14px; font-size: 17px; padding: 8px 18px; border-radius: 11px; width: max-content; max-width: 92vw; }
+    .comLista ~ #recado { top: auto; bottom: 190px; } #tocador.oculto ~ #recado { bottom: 16px; }
+  }
+</style>
+<body>
+<div id="inicio">
+  <div class="linha">
+    <input id="campo" type="text" placeholder="Digite a música ou o cantor" aria-label="Buscar música" autocomplete="off" spellcheck="false">
+    <button id="procurar" class="amarelo">Buscar</button>
+  </div>
+  <div id="grupos"></div>
+  <div id="letras" class="oculto"></div>
+  <div id="meio">
+    <div id="resultados">
+      <p id="aviso" role="status"></p>
+      <div id="musicas"></div>
+      <div id="paginas" class="linha oculto"><button id="anterior">Anteriores</button><span id="qual"></span><button id="proxima">Mais músicas</button></div>
+    </div>
+    <div id="fila"><h2>Próximas músicas</h2><p id="filaVazia">O que você escolher durante uma música entra aqui.</p><div id="filaLista"></div></div>
+  </div>
+</div>
+<div id="tocador" class="oculto">
+  <div id="letra"></div>
+  <div id="nome"></div>
+  <div id="ajuste" class="oculto">
+    <p>A letra está <b id="quanto"></b></p>
+    <div class="botoes"><button id="cedo">Mais cedo</button><button id="tarde">Mais tarde</button></div>
+    <div id="som-qualidade">
+      <p>Qualidade do som</p>
+      <div id="qualidades" class="botoes"></div>
+      <p id="explica"></p>
+    </div>
+    <div class="botoes"><button id="fecharAjuste">Pronto</button></div>
+  </div>
+  <div id="barra">
+    <button id="menos" class="amarelo" aria-label="Tom mais grave">−</button>
+    <div id="valor">Tom normal</div>
+    <button id="mais" class="amarelo" aria-label="Tom mais agudo">+</button>
+    <i></i>
+    <button id="pausa">Pausar</button>
+    <button id="recomecar">Recomeçar</button>
+    <button id="pular">Pular</button>
+    <button id="ajustar">Ajustes</button>
+    <button id="trocarTela">Escolher música</button>
+    <button id="cheia">Tela cheia</button>
+  </div>
+</div>
+<div id="recado" role="status"></div>
+<audio id="som" preload="auto"></audio>
+<script src="tv/sugestoes.js"></script>
+<script src="tv/tv.js"></script>
+</body>
+</html>

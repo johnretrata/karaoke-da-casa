@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Motor do karaokê</title>
+<script>
+// Página escondida dentro do programa do PC: pega pedidos no servidor, prepara o som e devolve.
+const chave = 'chave=' + new URLSearchParams(location.search).get('chave');
+const dorme = ms => new Promise(r => setTimeout(r, ms));
+async function trabalhar(urgente) {
+  let operario;
+  for (;;) {
+    let p;
+    try {
+      const r = await fetch('/motor/proximo?' + chave + '&urgente=' + urgente);
+      if (r.status === 204) continue;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      p = await r.json();
+    } catch (e) { await dorme(1000); continue; }
+    const volta = (o, corpo, mais = '') => fetch('/motor/' + o + '?' + chave + '&m=' + p.m + '&tom=' + p.tom + '&leve=' + p.leve + mais, { method: 'POST', body: corpo });
+    try {
+      operario = operario || new Worker('/tv/motor-som.js');
+      const som = await new Promise((ok, falhou) => {
+        operario.onerror = e => falhou(new Error(e.message));
+        operario.onmessage = ({ data }) => {
+          if (data.letra) volta('letra', JSON.stringify(data.letra)).catch(() => {});
+          if (data.feito) volta('feito', String(data.feito)).catch(() => {});
+          if (data.som) ok(data.som);
+          if (data.erro) falhou(new Error(data.erro));
+        };
+        operario.postMessage({ musica: '/motor/arquivo?' + chave + '&m=' + p.m, tom: p.tom, leve: p.leve, palavras: '/tv/palavras.txt', instrumentos: ['/local/instrumentos.1', '/local/instrumentos.2'] });
+      });
+      const r = await volta('som', som, som.type === 'audio/webm' ? '&tipo=webm' : '');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    } catch (e) {
+      if (operario) operario.terminate();
+      operario = null;
+      await volta('erro', e.message).catch(() => {});
+    }
+  }
+}
+trabalhar(1); // um fica livre para o que alguém está esperando
+if (navigator.hardwareConcurrency >= 8) trabalhar(1); // PC com folga: atende melhor vários aparelhos
+trabalhar(0); // o outro também adianta os tons vizinhos e a próxima da fila
+</script>
