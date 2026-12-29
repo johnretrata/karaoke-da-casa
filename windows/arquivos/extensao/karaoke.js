@@ -86,6 +86,7 @@
 
     .conta { margin-top: 28px; }
     .abas { display: flex; gap: 6px; max-width: 560px; margin-bottom: 18px; padding: 6px; border-radius: 16px; background: var(--azul); }
+    .busca:has(+ .grupos[hidden]) { margin-bottom: 20px; } /* sem os tópicos, a lista não cola na busca */
     .abas button { flex: 1; height: 56px; border-radius: 12px; background: none; color: #fff; font-size: 22px; font-weight: 700; }
     .abas button:not([aria-pressed="true"]):hover { background: var(--claro); }
     .abas [aria-pressed="true"] { background: var(--amarelo); color: #0b1440; }

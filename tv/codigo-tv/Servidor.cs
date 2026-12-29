@@ -126,6 +126,7 @@ class Servidor
                 case "/ligacao": Ligacao(s, ((IPEndPoint)c.Client.LocalEndPoint).Address.ToString()); return;
                 case "/estilos": Json(s, musicas == null ? "{\"lendo\":true}" : "{\"estilos\":{" + string.Join(",", musicas.Contar().Select(e => Texto(e.Key) + ":" + e.Value)) + "}}"); return;
                 case "/buscar": Buscar(s, p, musicas); return;
+                case "/youtube": BuscarNoYoutube(s, p["q"]); return;
                 case "/preparar": Preparar(s, p, musicas); return;
                 case "/som":
                     string som = Existe(musicas, p) ? oficina.Tocar(p.Numero("m"), p.Numero("tom"), p.Leve, p.Quem) : null;
@@ -151,6 +152,19 @@ class Servidor
         if (musicas == null) { Json(s, "{\"lendo\":true}"); return; }
         var achadas = musicas.Buscar(p["q"]);
         Pagina(s, p, achadas, 0);
+    }
+
+    void BuscarNoYoutube(Stream s, string texto)
+    {
+        List<Youtube.Video> achados;
+        try { achados = texto.Trim() == "" || texto.Length > 200 ? new List<Youtube.Video>() : Youtube.Buscar(texto.Trim()); }
+        catch (Exception e) when (e is System.Net.WebException || e is IOException || e is ArgumentException || e is InvalidOperationException)
+        {
+            Anotar("busca no YouTube: " + e.Message);
+            Json(s, "{\"erro\":true}");
+            return;
+        }
+        Json(s, "{\"videos\":[" + string.Join(",", achados.Select(v => "{\"yt\":" + Texto(v.Id) + ",\"titulo\":" + Texto(v.Titulo) + ",\"canal\":" + Texto(v.Canal) + ",\"tempo\":" + Texto(v.Tempo) + "}")) + "]}");
     }
 
     // Uma página da lista. Com "letra", é a página em que essa letra começa; "desde" é onde a ordem alfabética começa.

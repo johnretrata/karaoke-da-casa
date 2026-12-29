@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Karaokasa",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "description": "Karaokê com músicas do YouTube e da sua pasta, fila e mudança de tom.",
   "minimum_chrome_version": "116",
   "permissions": [

@@ -24,10 +24,10 @@
   function guardar(nome, valor) { try { localStorage.setItem(nome, valor); } catch (e) { /* idem */ } }
 
   /* ---------- conversa com o PC ---------- */
-  function pedir(endereco, pronto, falhou, corpo) {
+  function pedir(endereco, pronto, falhou, corpo, espera) {
     var x = new XMLHttpRequest();
     x.open(corpo === undefined ? 'GET' : 'POST', endereco);
-    x.timeout = 15000;
+    x.timeout = espera || 15000;
     x.onload = function () {
       var r;
       try { if (x.status !== 200) throw new Error('HTTP ' + x.status); r = JSON.parse(x.responseText); } catch (e) { falhou(e); return; }
@@ -65,6 +65,7 @@
     abrir(m);
   }
   function abrir(m) {
+    if (m.yt) { abrirVideo(m); return; }
     parar();
     querido = tons[m.titulo] || 0;
     naLista = false;
@@ -129,9 +130,8 @@
   // Com a música tocando, o PC já vai preparando os tons vizinhos e a próxima da fila.
   function adiantar() {
     if (!tocando) return;
-    var nada = function () {};
-    [[tocando.m, tocando.tom + 1], [tocando.m, tocando.tom - 1]].concat(fila.length ? [[fila[0].m, tons[fila[0].titulo] || 0]] : [],
-      [[tocando.m, tocando.tom + 2], [tocando.m, tocando.tom - 2]]).forEach(function (p) {
+    var nada = function () {}, vizinhos = function (n) { return tocando.yt ? [] : [[tocando.m, tocando.tom + n], [tocando.m, tocando.tom - n]]; };
+    vizinhos(1).concat(fila.length && !fila[0].yt ? [[fila[0].m, tons[fila[0].titulo] || 0]] : [], vizinhos(2)).forEach(function (p) {
       if (Math.abs(p[1]) <= TOM_MAX) pedir(endereco('preparar', p[0], p[1], leve()) + '&adiantar=1', nada, nada);
     });
   }
@@ -151,7 +151,70 @@
     som.pause();
     som.removeAttribute('src');
     som.load();
+    fecharVideo();
     avisar('');
+  }
+
+  /* ---------- vídeo do YouTube ---------- */
+  // Toca no player do próprio YouTube. O navegador não deixa mexer no som dele, por isso não há mudança de tom.
+  var SITE = 'https://www.youtube.com', video = null; // video: { quadro, m, estado, comecou, espera, avisoParado }
+  function abrirVideo(m) {
+    parar();
+    naLista = false;
+    letra.textContent = '';
+    querido = 0;
+    tocando = { m: -1, yt: m.yt, titulo: m.titulo, tom: 0, leve: 0, letra: [] };
+    var v = video = { quadro: document.createElement('iframe'), m: m, estado: -1, comecou: false }, q = v.quadro;
+    q.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+    q.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); // sem isso o YouTube recusa com o erro 153
+    q.title = m.titulo;
+    q.src = SITE + '/embed/' + m.yt + '?autoplay=1&enablejsapi=1&playsinline=1&rel=0&fs=0&hl=pt-BR&origin=' + encodeURIComponent(location.origin);
+    q.onload = function () { if (video === v) escutar(v); };
+    id('video').appendChild(q);
+    v.avisoParado = setTimeout(function () {
+      if (video !== v || v.comecou) return;
+      relatar('youtube não começou', { id: m.yt, estado: v.estado });
+      avisar('Se o vídeo estiver parado, clique nele', 8000);
+    }, 12000);
+    desenhar();
+    id('pausa').focus();
+  }
+  // O player só conta o que acontece depois de receber este pedido, e pode ainda não estar pronto.
+  function escutar(v) {
+    var vezes = 0;
+    v.espera = setInterval(function () {
+      if (v.ouviu || ++vezes > 40) { clearInterval(v.espera); return; }
+      v.quadro.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', SITE);
+    }, 250);
+  }
+  function mandar(o, com) { if (video) video.quadro.contentWindow.postMessage(JSON.stringify({ event: 'command', func: o, args: com || [], id: 1, channel: 'widget' }), SITE); }
+  function fecharVideo() {
+    if (!video) return;
+    clearInterval(video.espera);
+    clearTimeout(video.avisoParado);
+    id('video').textContent = '';
+    video = null;
+  }
+  function videoParado() { return video.estado === 2 || video.estado === 0; }
+  window.addEventListener('message', function (e) {
+    if (!video || e.origin !== SITE || e.source !== video.quadro.contentWindow) return;
+    var r, v = video;
+    try { r = JSON.parse(e.data); } catch (x) { return; }
+    v.ouviu = true;
+    if (r.event === 'onError') { videoFalhou(typeof r.info === 'number' ? r.info : 0); return; }
+    var estado = r.event === 'onStateChange' ? r.info : r.info && r.info.playerState;
+    if (typeof estado !== 'number' || estado === v.estado) return;
+    v.estado = estado;
+    if (estado === 1 && !v.comecou) { v.comecou = true; avisar(''); relatar('tocando', { youtube: v.m.yt, musica: v.m.titulo }); adiantar(); }
+    if (estado === 0 && v.comecou) { relatar('terminou', { musica: v.m.titulo }); proximaDaFila(); return; }
+    desenhar();
+  });
+  function videoFalhou(codigo) {
+    relatar('erro no youtube', { id: video.m.yt, codigo: codigo });
+    if (fila.length) abrir(fila.shift());
+    else { parar(); naLista = true; desenhar(); }
+    avisar(codigo === 101 || codigo === 150 ? 'O dono deste vídeo não deixa tocar aqui. Escolha outra versão.'
+      : codigo === 100 ? 'Este vídeo não existe mais. Escolha outra versão.' : 'O YouTube não abriu este vídeo (erro ' + codigo + ').', 7000);
   }
   function proximaDaFila() {
     if (fila.length) { abrir(fila.shift()); return; }
@@ -162,7 +225,7 @@
   }
   function mudarTom(n) {
     n = Math.max(-TOM_MAX, Math.min(TOM_MAX, n));
-    if (n === querido || !tocando || (carregando && carregando.nova)) return;
+    if (n === querido || !tocando || tocando.yt || (carregando && carregando.nova)) return;
     querido = n;
     if (n) tons[tocando.titulo] = n; else delete tons[tocando.titulo];
     guardar('tons', JSON.stringify(tons));
@@ -257,7 +320,7 @@
     desenhar();
     // Troca o som na hora, no mesmo ponto da música.
     if (carregando) { if (carregando.leve !== leve()) preparar(carregando.m, carregando.tom, carregando.nova); }
-    else if (tocando && tocando.leve !== leve()) preparar(tocando, querido, false);
+    else if (tocando && !tocando.yt && tocando.leve !== leve()) preparar(tocando, querido, false);
   }
   function mudarAvanco(d) {
     avanco = Math.max(-1, Math.min(2, Math.round((avanco + d) * 10) / 10));
@@ -280,11 +343,14 @@
     id('tocador').className = !ativo ? 'oculto' : naLista ? 'comLista' : '';
     var nova = carregando && carregando.nova, titulo = nova ? carregando.m.titulo : tocando ? tocando.titulo : '';
     id('nome').textContent = titulo + (fila.length ? '   •   Depois: ' + fila[0].titulo : '');
+    var doYoutube = !!(tocando && tocando.yt);
+    id('tocador').classList.toggle('doYoutube', doYoutube);
+    document.body.classList.toggle('comVideo', doYoutube && naLista);
     id('valor').textContent = nomeTom(querido);
     id('menos').disabled = querido <= -TOM_MAX;
     id('mais').disabled = querido >= TOM_MAX;
-    id('pausa').textContent = som.paused && tocando && !nova && congelado === null ? 'Continuar' : 'Pausar';
-    id('trocarTela').textContent = naLista ? 'Ver a letra' : 'Escolher música';
+    id('pausa').textContent = (doYoutube ? videoParado() : som.paused && tocando && !nova && congelado === null) ? 'Continuar' : 'Pausar';
+    id('trocarTela').textContent = naLista ? doYoutube ? 'Ver o vídeo' : 'Ver a letra' : 'Escolher música';
     id('quanto').textContent = !avanco ? 'junto com o som' : Math.abs(avanco).toFixed(1).replace('.', ',') + ' s ' + (avanco > 0 ? 'antes do som' : 'depois do som');
     [].forEach.call(id('qualidades').children, function (b) { b.className = b.getAttribute('data-q') === qualidade ? 'amarelo' : ''; });
     id('explica').textContent = qualidade === 'alta' ? 'Som original. Gasta uns 10 MB por minuto.'
@@ -318,14 +384,23 @@
     caixa.textContent = '';
     musicas.slice(0, POR_PAGINA).forEach(function (m) {
       var b = document.createElement('button');
-      b.textContent = m.titulo;
       b.title = m.titulo;
-      b.onclick = function () { escolher(m); };
+      if (m.yt) {
+        var foto = document.createElement('img'), nome = document.createElement('span'), oQue = document.createElement('b'), quem = document.createElement('small');
+        foto.src = 'https://i.ytimg.com/vi/' + m.yt + '/mqdefault.jpg';
+        foto.alt = '';
+        oQue.textContent = m.titulo;
+        nome.appendChild(oQue);
+        quem.textContent = m.canal + (m.canal ? ', ' : '') + m.tempo;
+        nome.appendChild(quem);
+        b.appendChild(foto); b.appendChild(nome);
+      } else b.textContent = m.titulo;
+      b.onclick = function () { if (m.procurar) { campo.value = m.procurar; buscarAgora(); } else escolher(m); };
       caixa.appendChild(b);
     });
   }
   function marcar(grupo) { [].forEach.call(id('grupos').children, function (b) { b.className = b.textContent === grupo ? 'marcado' : ''; }); }
-  function consultar(endereco, corpo, pronto) {
+  function consultar(endereco, corpo, pronto, espera) {
     var minha = ++vez;
     id('aviso').textContent = 'Procurando…';
     (function tentar() {
@@ -334,11 +409,12 @@
         if (r.lendo) { id('aviso').textContent = 'O PC está lendo a pasta de músicas…'; setTimeout(tentar, 1000); return; }
         id('aviso').textContent = '';
         pronto(r);
-      }, function () { if (minha === vez) id('aviso').textContent = SEM_PC; }, corpo);
+      }, function () { if (minha === vez) id('aviso').textContent = SEM_PC; }, corpo, espera);
     })();
   }
   // Mostra uma página da busca ou do tópico aberto. "letra" pula para onde ela começa.
   function virar(p, letra) {
+    if (noYoutube) { virarYoutube(p); return; }
     var pedido = 'n=' + POR_PAGINA + (letra ? '&letra=' + letra : '&p=' + p), temEstilo = topico && topico !== PRIMEIRO;
     consultar(topico ? 'sugestoes?' + pedido + (temEstilo ? '&estilo=' + encodeURIComponent(topico) : '') : 'buscar?q=' + encodeURIComponent(texto) + '&' + pedido,
       topico ? (SUGESTOES[topico] || []).join('\n') : undefined, function (r) {
@@ -351,11 +427,59 @@
         id('anterior').disabled = pagina <= 0;
         id('proxima').disabled = pagina + 1 >= paginas;
         id('meio').scrollTop = 0;
-        if (!r.total) id('aviso').textContent = topico ? 'Nenhuma destas está na pasta. Use a busca.' : 'Nada encontrado. Tente só uma palavra da música ou do cantor.';
+        if (!r.total) id('aviso').textContent = topico ? 'Nenhuma destas está na pasta. Use a busca.' : 'Nada encontrado na pasta. Tente só uma palavra ou procure no YouTube.';
       });
   }
-  function buscar(p) { topico = null; marcar(texto ? '' : 'Todas'); virar(p); }
-  function grupo(nome) { topico = nome; marcar(nome); virar(0); }
+  function buscar(p) {
+    if (noYoutube) { buscarNoYoutube(); return; }
+    topico = null; marcar(texto ? '' : 'Todas'); virar(p);
+  }
+  function grupo(nome) {
+    topico = nome; marcar(nome);
+    // No YouTube, o tópico mostra sugestões; escolher uma faz a busca dela.
+    if (noYoutube) videos = (SUGESTOES[nome] || []).map(function (s) { var p = s.split('|'); return { titulo: p[1] ? p[1] + ' - ' + p[0] : p[0], procurar: p.join(' ') }; });
+    virar(0);
+  }
+
+  /* ---------- busca no YouTube ---------- */
+  var noYoutube = false, videos = [];
+  function virarYoutube(p) {
+    vez++; // uma resposta atrasada da pasta não entra mais
+    var paginas = Math.ceil(videos.length / POR_PAGINA);
+    pagina = p;
+    id('aviso').textContent = '';
+    mostrar(videos.slice(p * POR_PAGINA, (p + 1) * POR_PAGINA));
+    id('letras').className = 'oculto';
+    id('paginas').className = paginas > 1 ? 'linha' : 'linha oculto';
+    id('qual').textContent = 'Página ' + (p + 1) + ' de ' + paginas;
+    id('anterior').disabled = p <= 0;
+    id('proxima').disabled = p + 1 >= paginas;
+    id('meio').scrollTop = 0;
+  }
+  function buscarNoYoutube() {
+    if (!texto) { grupo(PRIMEIRO); return; }
+    topico = null; marcar('');
+    videos = [];
+    virarYoutube(0);
+    consultar('youtube?q=' + encodeURIComponent(texto), undefined, function (r) {
+      if (r.erro) { id('aviso').textContent = 'A busca no YouTube falhou. Confira a internet do PC e tente de novo.'; return; }
+      videos = r.videos;
+      virarYoutube(0);
+      if (!videos.length) id('aviso').textContent = 'Nada encontrado. Tente só o nome da música.';
+    }, 25000);
+  }
+  function mudarFonte(y) {
+    noYoutube = y;
+    guardar('fonte', y ? 'youtube' : 'pasta');
+    document.body.classList.toggle('youtube', y);
+    id('daPasta').className = y ? '' : 'marcado';
+    id('doYoutube').className = y ? 'marcado' : '';
+    campo.placeholder = y ? 'Buscar no YouTube' : 'Digite a música ou o cantor';
+    buscado = texto = campo.value.trim();
+    if (texto) buscar(0); else grupo(topico && SUGESTOES[topico] ? topico : PRIMEIRO);
+  }
+  id('daPasta').onclick = function () { mudarFonte(false); };
+  id('doYoutube').onclick = function () { mudarFonte(true); };
   var tempoBusca, buscado = '';
   function buscarAgora() {
     clearTimeout(tempoBusca);
@@ -364,7 +488,7 @@
   }
   campo.addEventListener('input', function () {
     clearTimeout(tempoBusca);
-    tempoBusca = setTimeout(function () { if (campo.value.trim() !== buscado) buscarAgora(); }, 700);
+    tempoBusca = setTimeout(function () { if (campo.value.trim() !== buscado) buscarAgora(); }, noYoutube ? 1800 : 700);
   });
   id('procurar').onclick = buscarAgora;
   id('anterior').onclick = function () { virar(pagina - 1); };
@@ -372,6 +496,7 @@
   function porGrupo(nome, antes) {
     var b = document.createElement('button');
     b.textContent = nome;
+    if (!SUGESTOES[nome]) b.setAttribute('data-pasta', ''); // só existe na pasta
     b.onclick = function () { campo.value = texto = buscado = ''; if (nome === 'Todas') buscar(0); else grupo(nome); };
     id('grupos').insertBefore(b, antes || null);
     return b;
@@ -396,8 +521,8 @@
   /* ---------- botões e controle remoto ---------- */
   id('menos').onclick = function () { mudarTom(querido - 1); };
   id('mais').onclick = function () { mudarTom(querido + 1); };
-  id('pausa').onclick = function () { if (tocando && !carregando) { if (som.paused) { avisar(''); tocar(); } else som.pause(); } };
-  id('recomecar').onclick = function () { if (tocando && !carregando) { som.currentTime = 0; tocar(); } };
+  id('pausa').onclick = function () { if (video) mandar(videoParado() ? 'playVideo' : 'pauseVideo'); else if (tocando && !carregando) { if (som.paused) { avisar(''); tocar(); } else som.pause(); } };
+  id('recomecar').onclick = function () { if (video) { mandar('seekTo', [0, true]); mandar('playVideo'); } else if (tocando && !carregando) { som.currentTime = 0; tocar(); } };
   id('pular').onclick = proximaDaFila;
   id('trocarTela').onclick = function () { mostrarTela(!naLista); };
   id('ajustar').onclick = function () {
@@ -407,7 +532,6 @@
     if (abrirAjuste) id('cedo').focus();
   };
   id('fecharAjuste').onclick = function () { id('ajuste').className = 'oculto'; id('ajustar').focus(); };
-  id('testeYoutube').onclick = function () { location.href = '/tv/teste-youtube.html'; }; // página de teste, provisória
   id('cedo').onclick = function () { mudarAvanco(0.1); };
   id('tarde').onclick = function () { mudarAvanco(-0.1); };
   Object.keys(QUALIDADES).forEach(function (q) {
@@ -447,6 +571,9 @@
   });
   desenhar();
   pedir('ligacao', function (r) { fora = !!r.fora; desenhar(); }, function () { /* fica como se estivesse em casa */ });
-  grupo(Object.keys(SUGESTOES)[0]);
+  var fonte = '';
+  try { fonte = localStorage.getItem('fonte'); } catch (e) { /* idem */ }
+  // No app do celular o YouTube tem a sua própria aba, com mudança de tom.
+  mudarFonte(fonte === 'youtube' && !document.querySelector('.abas'));
   campo.focus();
 })();
