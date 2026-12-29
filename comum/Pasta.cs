@@ -52,7 +52,7 @@ static class Pasta
     }
 
     static void Avisar(Form dono, string frase, string pasta) =>
-        MessageBox.Show(dono, frase + "\n\n" + pasta + "\n\nPara trocar a pasta, use o botão \"Mudar pasta de músicas\", em Minhas músicas, no Karaokasa do PC.", dono.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(dono, frase + "\n\n" + pasta + "\n\nPara trocar a pasta, use o botão \"Mudar pasta de músicas\", em Músicas do PC, no Karaokasa do PC.", dono.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
     // As páginas abertas no programa conseguem ler a pasta de músicas, então ela não pode ser um disco inteiro nem conter pastas pessoais ou do Windows.
     static bool Ampla(string pasta)

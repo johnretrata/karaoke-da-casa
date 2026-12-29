@@ -85,6 +85,10 @@
     .fila li button:hover { background: var(--amarelo); color: #0b1440; }
 
     .conta { margin-top: 28px; }
+    .abas { display: flex; gap: 6px; max-width: 560px; margin-bottom: 18px; padding: 6px; border-radius: 16px; background: var(--azul); }
+    .abas button { flex: 1; height: 56px; border-radius: 12px; background: none; color: #fff; font-size: 22px; font-weight: 700; }
+    .abas button:not([aria-pressed="true"]):hover { background: var(--claro); }
+    .abas [aria-pressed="true"] { background: var(--amarelo); color: #0b1440; }
     .conta .acao { width: 100%; white-space: normal; font-size: 17px; }
 
     .barra { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; padding: 0 28px; pointer-events: auto;
@@ -121,6 +125,10 @@
 
   /* ---------- tela ---------- */
   const campo = el('input', { className: 'busca', type: 'text', placeholder: 'Digite a música ou o cantor', 'aria-label': 'Buscar música', spellcheck: false, autocomplete: 'off' });
+  // De onde vêm as músicas da lista e da busca, como no app do celular.
+  const abaYoutube = el('button', { textContent: 'YouTube', aoClicar: () => trocarFonte('youtube') });
+  const abaPasta = el('button', { textContent: 'Músicas do PC', aoClicar: () => trocarFonte('pasta') });
+  const abas = el('div', { className: 'abas' }, abaYoutube, abaPasta);
   const grupos = el('div', { className: 'grupos' });
   const aviso = el('p', { className: 'aviso', role: 'status', hidden: true });
   const cartoes = el('div', { className: 'cartoes' });
@@ -133,7 +141,7 @@
   const btConta = el('button', { className: 'acao', hidden: true });
   const conta = el('div', { className: 'conta' }, btConta);
   const inicio = el('div', { className: 'inicio' },
-    el('div', { className: 'lista' }, campo, grupos, aviso, estilos, cartoes),
+    el('div', { className: 'lista' }, abas, campo, grupos, aviso, estilos, cartoes),
     el('div', { className: 'fila' }, el('h2', { textContent: 'Próximas músicas' }), filaVazia, filaLista, conta));
 
   const btMenos = el('button', { textContent: '−', title: 'Mais grave (seta para baixo)', 'aria-label': 'Tom mais grave', aoClicar: () => mudarTom(semitons - 1) });
@@ -163,6 +171,7 @@
   hospedeiro.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;';
   const raiz = hospedeiro.attachShadow({ mode: 'open' });
   raiz.append(el('style', { textContent: cssTela }), el('div', { className: 'tudo' }, inicio, barra, ajuste, recado, cortina));
+  document.querySelector('#karaoke-da-casa')?.remove();
   document.documentElement.append(el('style', { textContent: cssPagina }), hospedeiro);
 
   let tempoRecado;
@@ -208,7 +217,7 @@
   const TIPOS = { video: 'Vídeo da sua pasta', letra: 'Da sua pasta, com letra', som: 'Da sua pasta, sem letra', kar: 'Da sua pasta, com letra', fechado: 'Procurar no YouTube' };
   // Os formatos fechados de outros programas não tocam aqui: o nome serve para achar a música no YouTube.
   const cartaoDaPasta = m => el('button', { className: 'cartao', aoClicar: () => {
-    if (m.tipo === 'fechado') { campo.value = m.titulo.replace(/ - /, ' '); buscar(); } else escolher({ id: m.id, titulo: m.titulo, letra: m.letra, tipo: m.tipo });
+    if (m.tipo === 'fechado') { campo.value = m.titulo.replace(/ - /, ' '); trocarFonte('youtube'); } else escolher({ id: m.id, titulo: m.titulo, letra: m.letra, tipo: m.tipo });
   } },
     el('span', {}, el('b', { textContent: m.titulo }), el('small', { textContent: [TIPOS[m.tipo], m.onde].filter(Boolean).join(', ') })));
 
@@ -383,7 +392,21 @@
   }
 
   /* ---------- busca ---------- */
-  const MINHAS = 'Minhas músicas', PRIMEIRO = Object.keys(SUGESTOES)[0];
+  let fonte = 'youtube';
+  function marcarFonte(f) {
+    fonte = f;
+    abaYoutube.setAttribute('aria-pressed', String(f === 'youtube'));
+    abaPasta.setAttribute('aria-pressed', String(f === 'pasta'));
+    grupos.hidden = f === 'pasta';
+  }
+  // Com algo escrito, trocar de aba repete a busca do outro lado.
+  function trocarFonte(f) {
+    vez++; // uma leitura da pasta ainda em andamento não pode aparecer na outra aba
+    marcarFonte(f);
+    if (campo.value.trim()) buscar(); else mostrarFonte();
+  }
+  const mostrarFonte = () => fonte === 'pasta' ? mostrarMinhas() : mostrarGrupo(PRIMEIRO);
+  const PRIMEIRO = Object.keys(SUGESTOES)[0];
   const marcarGrupo = g => { estilos.hidden = true; for (const b of grupos.children) b.setAttribute('aria-pressed', String(b.textContent === g)); };
   const TODAS = 'Todas', OUTRAS = 'Outras';
   // Quantas músicas da pasta há em cada estilo, na ordem dos tópicos.
@@ -395,7 +418,8 @@
   }
   async function mostrarMinhas(estilo = TODAS) {
     const minha = ++vez;
-    marcarGrupo(MINHAS);
+    marcarFonte('pasta');
+    marcarGrupo(null);
     cartoes.replaceChildren();
     aviso.textContent = 'Lendo a pasta…'; aviso.hidden = false;
     await lerPasta();
@@ -428,6 +452,7 @@
     mais.click();
   }
   function mostrarGrupo(g) {
+    marcarFonte('youtube');
     marcarGrupo(g);
     aviso.hidden = true;
     const minha = vez, sugestoes = SUGESTOES[g].map(s => {
@@ -439,7 +464,7 @@
     // Antes das sugestões, o caminho para todas as da pasta no mesmo estilo.
     const juntar = () => {
       const n = pasta.musicas.filter(m => m.tipo !== 'fechado' && m.estilos.includes(g)).length;
-      if (minha === vez && n) cartoes.prepend(botao('Ver as da sua pasta', n + (n === 1 ? ' música: ' : ' músicas: ') + g, () => mostrarMinhas(g)));
+      if (minha === vez && n) cartoes.prepend(botao('Ver as da sua pasta', n + (n === 1 ? ' música: ' : ' músicas: ') + g, () => { campo.value = ''; mostrarMinhas(g); }));
     };
     if (lida) juntar(); else lerPasta().then(juntar);
   }
@@ -474,22 +499,32 @@
   async function buscar() {
     clearTimeout(tempoBusca);
     const texto = campo.value.trim(), minha = ++vez;
-    if (!texto) return mostrarGrupo(PRIMEIRO);
+    if (!texto) return mostrarFonte();
     marcarGrupo(null);
     cartoes.replaceChildren();
     aviso.textContent = 'Procurando…'; aviso.hidden = false;
-    // As músicas da pasta aparecem na hora, antes das do YouTube.
-    let minhas = [], doYoutube = null, falhou = false;
+    const contar = n => n + (n === 1 ? ' música' : ' músicas');
+    if (fonte === 'pasta') {
+      await lerPasta();
+      if (minha !== vez) return;
+      const achadas = buscarNaPasta(texto);
+      aviso.hidden = achadas.length > 0;
+      aviso.textContent = 'Nada encontrado na sua pasta. Tente só o nome da música.';
+      cartoes.replaceChildren(...achadas.slice(0, 120).map(cartaoDaPasta), botao('Procurar no YouTube', texto, () => trocarFonte('youtube')));
+      return;
+    }
+    // Se a música também está na pasta, o caminho para ela vem antes dos resultados do YouTube.
+    let naPastaTambem = 0, doYoutube = null, falhou = false;
     const mostrar = () => {
-      cartoes.replaceChildren(...minhas.map(cartaoDaPasta), ...(doYoutube || []));
-      if (falhou) aviso.textContent = minhas.length ? 'A busca no YouTube falhou. Estas são da sua pasta.' : 'A busca falhou. Confira a internet e aperte Enter para tentar de novo.';
+      cartoes.replaceChildren(...(naPastaTambem ? [botao('Ver as da sua pasta', contar(naPastaTambem) + ' com esse nome', () => trocarFonte('pasta'))] : []), ...(doYoutube || []));
+      if (falhou) aviso.textContent = 'A busca no YouTube falhou. Confira a internet e aperte Enter para tentar de novo.';
       if (!doYoutube) return;
-      aviso.hidden = doYoutube.length + minhas.length > 0;
+      aviso.hidden = doYoutube.length > 0;
       if (!aviso.hidden) aviso.textContent = 'Nada encontrado. Tente só o nome da música.';
     };
     lerPasta().then(() => {
       if (minha !== vez) return;
-      minhas = buscarNaPasta(texto).slice(0, 60);
+      naPastaTambem = buscarNaPasta(texto).length;
       mostrar();
     });
     try {
@@ -513,7 +548,15 @@
   campo.addEventListener('input', () => { clearTimeout(tempoBusca); tempoBusca = setTimeout(buscar, 700); });
 
   /* ---------- teclado: nada chega aos atalhos do YouTube ---------- */
+  // O espaço é escrito aqui mesmo: os atalhos da página usam essa tecla para pausar e podem cancelá-la antes de chegar à busca.
+  function escreverEspaco(e) {
+    e.preventDefault();
+    if (document.execCommand('insertText', false, ' ')) return;
+    campo.setRangeText(' ', campo.selectionStart, campo.selectionEnd, 'end');
+    campo.dispatchEvent(new Event('input'));
+  }
   for (const tipo of ['keydown', 'keyup', 'keypress']) window.addEventListener(tipo, e => {
+    if (!hospedeiro.isConnected) return; // outra cópia desta tela tomou o lugar desta
     if (e.ctrlKey || e.altKey || e.metaKey || /^F\d/.test(e.key)) return;
     e.stopImmediatePropagation();
     if (tipo !== 'keydown') return;
@@ -522,7 +565,8 @@
     else if (e.key === 'ArrowDown') { e.preventDefault(); mudarTom(semitons - 1); }
     else if (e.key === 'Escape') { e.preventDefault(); mostrarInicio(!naTelaInicial); }
     else if (e.key === 'Enter' && escrevendo) { e.preventDefault(); buscar(); }
-    else if (e.key === ' ' && !escrevendo && alvo.tagName !== 'BUTTON') { e.preventDefault(); pausar(); }
+    else if (e.key === ' ' && escrevendo) { if (!e.isComposing) escreverEspaco(e); }
+    else if (e.key === ' ' && alvo.tagName !== 'BUTTON') { e.preventDefault(); pausar(); }
   }, true);
   window.addEventListener('mousemove', () => { if (barra.classList.contains('escondida')) acordarBarra(); }, true);
   window.addEventListener('pointerdown', () => { if (semitons && !tom.pronto) aplicarTom(); }, true);
@@ -543,7 +587,7 @@
     passo();
     contagem = setInterval(passo, 1000);
   }
-  const outraVersao = () => { fecharCortina(); mostrarInicio(true); acabou = true; campo.value = estado.atual?.titulo || ''; buscar(); };
+  const outraVersao = () => { fecharCortina(); mostrarInicio(true); acabou = true; campo.value = estado.atual?.titulo || ''; trocarFonte('youtube'); };
 
   const naoAbriu = () => abrirCortina('Este vídeo não abriu', estado.atual.titulo,
     el('button', { className: 'acao sim', textContent: 'Tentar de novo', aoClicar: () => location.reload() }),
@@ -619,13 +663,10 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', verConta); else verConta();
 
   /* ---------- começar ---------- */
-  grupos.append(el('button', { textContent: MINHAS, aoClicar: () => { campo.value = ''; mostrarMinhas(); } }));
   for (const g of Object.keys(SUGESTOES)) grupos.append(el('button', { textContent: g, aoClicar: () => { campo.value = ''; vez++; mostrarGrupo(g); } }));
-  if (naPaginaLocal && !idDaPagina) {
-    // O programa abre esta página quando o YouTube não carrega.
-    mostrarMinhas();
-    avisar('Sem internet: só as músicas da sua pasta', 6000);
-  } else mostrarGrupo(PRIMEIRO);
+  if (naPaginaLocal) mostrarMinhas(); else mostrarGrupo(PRIMEIRO);
+  // Sem música escolhida, o programa só abre a página local quando o YouTube não carrega.
+  if (naPaginaLocal && !idDaPagina) avisar('Sem internet: só as músicas da sua pasta', 6000);
   desenhar();
   lembrar().then(g => {
     Object.assign(estado, g);

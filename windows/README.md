@@ -27,7 +27,7 @@ Nas músicas KAR, **Ajustar letra** faz a palavra acender mais cedo ou mais tard
 
 ## Suas músicas
 
-Para usar outra pasta, abra **Minhas músicas** e clique em **Mudar pasta de músicas**; a escolha vale também para o Karaokasa na TV, quando ele for aberto de novo. Se nenhuma foi escolhida, coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode usar subpastas. Elas aparecem em **Minhas músicas** e na mesma busca do YouTube.
+Para usar outra pasta, abra **Músicas do PC** e clique em **Mudar pasta de músicas**; a escolha vale também para o Karaokasa na TV, quando ele for aberto de novo. Se nenhuma foi escolhida, coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode usar subpastas. Elas aparecem na aba **Músicas do PC**, que tem a sua própria busca.
 
 | Arquivo | O que acontece |
 |---|---|
@@ -35,10 +35,10 @@ Para usar outra pasta, abra **Minhas músicas** e clique em **Mudar pasta de mú
 | MP3 + CDG com o mesmo nome | Toca a música e mostra a letra |
 | KAR, MID, MIDI | Toca com instrumentos eletrônicos e mostra a letra, se o arquivo tiver. Leva alguns segundos para começar |
 | MP3, M4A, OGG, OPUS, WAV, FLAC | Toca sem letra |
-| ST3 e MK1 | Não toca: são formatos fechados de outros programas. O nome aparece em **Minhas músicas** e abre a busca no YouTube |
+| ST3 e MK1 | Não toca: são formatos fechados de outros programas. O nome aparece em **Músicas do PC** e abre a busca no YouTube |
 | ZIP, AVI, WMV e outros | Não toca. ZIP de MP3+CDG precisa ser extraído antes |
 
-Em **Minhas músicas**, os botões separam as músicas por estilo, com as internacionais em uma lista própria. O estilo vem do artista no nome do arquivo e das pastas com "internacional" ou "gospel" no nome. A lista de artistas é `arquivos\tv\estilos.txt` e pode ser editada.
+Em **Músicas do PC**, os botões separam as músicas por estilo, com as internacionais em uma lista própria. O estilo vem do artista no nome do arquivo e das pastas com "internacional" ou "gospel" no nome. A lista de artistas é `arquivos\tv\estilos.txt` e pode ser editada.
 
 Alguns arquivos KAR trazem as palavras separadas por sílabas. O programa junta as sílabas com a lista `arquivos\tv\palavras.txt`.
 
