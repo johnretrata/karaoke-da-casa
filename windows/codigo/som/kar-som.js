@@ -1,5 +1,6 @@
 // Roda em segundo plano: transforma um arquivo KAR/MIDI em som (WAV) e tira dele a letra com os tempos.
 import { BasicMIDI, SoundBankLoader, SpessaSynthProcessor, SpessaSynthSequencer } from 'spessasynth_core';
+import { juntarSilabas, lerPalavras } from './juntar.js';
 
 const TAXA = 44100, BLOCO = 128;
 
@@ -59,11 +60,16 @@ function wav(esq, dir, ganho) {
   return new Blob([b.buffer], { type: 'audio/wav' });
 }
 
-onmessage = async ({ data: { musica, instrumentos } }) => {
+// Sem a lista de palavras a música toca do mesmo jeito, só com as sílabas como vieram.
+async function linguas(endereco) {
+  try { return lerPalavras(new TextDecoder().decode(await baixar(endereco))); } catch { return []; }
+}
+
+onmessage = async ({ data: { musica, instrumentos, palavras } }) => {
   try {
     const [arquivo, banco] = await Promise.all([baixar(musica), baixar(...instrumentos)]);
     const midi = BasicMIDI.fromArrayBuffer(arquivo, 'musica.mid');
-    postMessage({ letra: lerLetra(midi) });
+    postMessage({ letra: juntarSilabas(lerLetra(midi), await linguas(palavras)) });
     const synth = new SpessaSynthProcessor(TAXA);
     synth.soundBankManager.addSoundBank(SoundBankLoader.fromArrayBuffer(banco), 'instrumentos');
     await synth.ready;

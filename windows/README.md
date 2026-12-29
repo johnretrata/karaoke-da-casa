@@ -21,7 +21,9 @@ Digite a música e clique na versão que quiser. O que você escolher durante um
 | Esc | Alternar entre a letra e a escolha de músicas |
 | F11 | Tela cheia |
 
-O tom escolhido fica guardado para cada vídeo.
+O tom escolhido fica guardado para cada música.
+
+Nas músicas KAR, **Ajustar letra** faz a palavra acender mais cedo ou mais tarde. O padrão é 1,1 segundo antes do som, e a sua escolha fica guardada.
 
 ## Suas músicas
 
@@ -35,6 +37,10 @@ Coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode u
 | MP3, M4A, OGG, OPUS, WAV, FLAC | Toca sem letra |
 | ST3 e MK1 | Não toca: são formatos fechados de outros programas. O nome aparece em **Minhas músicas** e abre a busca no YouTube |
 | ZIP, AVI, WMV e outros | Não toca. ZIP de MP3+CDG precisa ser extraído antes |
+
+Em **Minhas músicas**, os botões separam as músicas por estilo, com as internacionais em uma lista própria. O estilo vem do artista no nome do arquivo e das pastas com "internacional" ou "gospel" no nome. A lista de artistas é `arquivos\tv\estilos.txt` e pode ser editada.
+
+Alguns arquivos KAR trazem as palavras separadas por sílabas. O programa junta as sílabas com a lista `arquivos\tv\palavras.txt`.
 
 O nome do arquivo é o nome que aparece na busca, por exemplo `Reginaldo Rossi - Garçom.mp4`. O programa só lê essa pasta: nunca muda nem apaga nada nela. Sem internet, ele abre só com essas músicas.
 

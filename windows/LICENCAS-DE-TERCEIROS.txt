@@ -330,3 +330,5 @@ https://www.schristiancollins.com/contact
 
 Thank you!
 -~Chris
+----
+arquivos/tv/palavras.txt: frequência de palavras tirada do wordfreq 3.1.1, de Robyn Speer (github.com/rspeer/wordfreq), adaptada e reduzida. Esses dados usam a licença Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br

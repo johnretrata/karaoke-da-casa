@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Karaokê da Casa",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Karaokê com músicas do YouTube e da sua pasta, fila e mudança de tom.",
   "minimum_chrome_version": "116",
   "permissions": [

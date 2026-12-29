@@ -15,7 +15,7 @@
     ? LOCAL + '?v=' + encodeURIComponent(musica.id)
     : 'https://www.youtube.com/watch?v=' + encodeURIComponent(musica.id) + '&t=0s' + MARCA;
   const naPasta = caminho => PASTA + caminho.split('/').map(encodeURIComponent).join('/');
-  const estado = { fila: [], atual: null, tons: {} };
+  const estado = { fila: [], atual: null, tons: {}, avanco: 1.1 };
   const tom = new MudaTom();
   let semitons = 0, naTelaInicial = !idDaPagina, video = null, emAnuncio = false, acabou = false, saindo = false;
 
@@ -64,6 +64,8 @@
     .grupos button:hover { background: var(--claro); }
     .grupos button[aria-pressed=true] { background: var(--amarelo); color: #0b1440; font-weight: 700; }
     .aviso { padding: 28px 4px; color: var(--texto2); font-size: 20px; }
+    .estilos { margin: 0 0 20px; }
+    .estilos button { font-size: 16px; padding: 8px 14px; }
     .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .cartao { padding: 0; text-align: left; border-radius: 12px; background: var(--azul); overflow: hidden; display: flex; flex-direction: column; }
     .cartao:hover { background: var(--claro); }
@@ -98,6 +100,10 @@
     .acao { height: 60px; padding: 0 20px; border-radius: 12px; background: var(--claro); white-space: nowrap; }
     .acao:hover { background: #2a48dc; }
 
+    .ajuste { position: absolute; right: 28px; bottom: 120px; pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 16px;
+      border-radius: 16px; background: var(--azul); box-shadow: 0 6px 30px #0008; }
+    .ajuste b { min-width: 11em; text-align: center; }
+
     .recado { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); max-width: 80vw; padding: 14px 28px; border-radius: 14px;
       background: var(--amarelo); color: #0b1440; font-size: 28px; font-weight: 700; text-align: center; }
     .inicio:not([hidden]) ~ .recado { top: auto; bottom: 128px; }
@@ -118,6 +124,7 @@
   const grupos = el('div', { className: 'grupos' });
   const aviso = el('p', { className: 'aviso', role: 'status', hidden: true });
   const cartoes = el('div', { className: 'cartoes' });
+  const estilos = el('div', { className: 'grupos estilos', hidden: true });
   const filaLista = el('ol');
   const filaVazia = el('p', { textContent: 'Escolha uma música. As próximas que você escolher entram aqui.' });
   // A senha é digitada só na página do Google; o karaokê nunca a vê.
@@ -126,7 +133,7 @@
   const btConta = el('button', { className: 'acao', hidden: true });
   const conta = el('div', { className: 'conta' }, btConta);
   const inicio = el('div', { className: 'inicio' },
-    el('div', { className: 'lista' }, campo, grupos, aviso, cartoes),
+    el('div', { className: 'lista' }, campo, grupos, aviso, estilos, cartoes),
     el('div', { className: 'fila' }, el('h2', { textContent: 'Próximas músicas' }), filaVazia, filaLista, conta));
 
   const btMenos = el('button', { textContent: '−', title: 'Mais grave (seta para baixo)', 'aria-label': 'Tom mais grave', aoClicar: () => mudarTom(semitons - 1) });
@@ -135,9 +142,16 @@
   const nome = el('b'), seguinte = el('small');
   const btPausa = el('button', { className: 'acao', textContent: 'Pausar', aoClicar: pausar });
   const btTela = el('button', { className: 'acao', aoClicar: () => mostrarInicio(!naTelaInicial) });
+  const btLetra = el('button', { className: 'acao', textContent: 'Ajustar letra', hidden: true, aoClicar: () => { ajuste.hidden = !ajuste.hidden; } });
+  const quanto = el('b');
+  const ajuste = el('div', { className: 'ajuste', hidden: true },
+    el('button', { className: 'acao', textContent: 'Mais tarde', aoClicar: () => mudarAvanco(-0.1) }), quanto,
+    el('button', { className: 'acao', textContent: 'Mais cedo', aoClicar: () => mudarAvanco(0.1) }),
+    el('button', { className: 'acao', textContent: 'Fechar', aoClicar: () => { ajuste.hidden = true; } }));
   const barra = el('div', { className: 'barra' },
     el('div', { className: 'tom' }, btMenos, btValor, btMais),
     el('div', { className: 'nome' }, nome, seguinte),
+    btLetra,
     btPausa,
     el('button', { className: 'acao', textContent: 'Recomeçar', aoClicar: recomecar }),
     el('button', { className: 'acao', textContent: 'Pular', aoClicar: proxima }),
@@ -148,7 +162,7 @@
   const hospedeiro = el('div', { id: 'karaoke-da-casa' });
   hospedeiro.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;';
   const raiz = hospedeiro.attachShadow({ mode: 'open' });
-  raiz.append(el('style', { textContent: cssTela }), el('div', { className: 'tudo' }, inicio, barra, recado, cortina));
+  raiz.append(el('style', { textContent: cssTela }), el('div', { className: 'tudo' }, inicio, barra, ajuste, recado, cortina));
   document.documentElement.append(el('style', { textContent: cssPagina }), hospedeiro);
 
   let tempoRecado;
@@ -170,7 +184,7 @@
     const p = JSON.parse(e.detail);
     pasta = { outros: p.outros, musicas: p.musicas.map(m => {
       const partes = m.arquivo.split('/'), titulo = partes.pop().replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim();
-      return { id: 'pasta:' + m.arquivo, titulo, letra: m.letra, tipo: m.tipo, onde: partes.join(' / '), chave: limpar(m.arquivo), nome: limpar(titulo) };
+      return { id: 'pasta:' + m.arquivo, titulo, letra: m.letra, tipo: m.tipo, estilos: m.estilos || [], onde: partes.join(' / '), chave: limpar(m.arquivo), nome: limpar(titulo) };
     }) };
     // Um formato fechado não precisa aparecer quando a mesma música toca direto da pasta.
     const tocam = new Set(pasta.musicas.filter(m => m.tipo !== 'fechado').map(m => m.nome));
@@ -229,7 +243,7 @@
   });
 
   /* ---------- fila ---------- */
-  const guardar = () => chrome.storage.local.set({ fila: estado.fila, atual: estado.atual, tons: estado.tons });
+  const guardar = () => chrome.storage.local.set({ fila: estado.fila, atual: estado.atual, tons: estado.tons, avanco: estado.avanco });
 
   function escolher(musica) {
     if (!idDaPagina || acabou) return tocar(musica);
@@ -274,6 +288,12 @@
     }
   }
 
+  /* ---------- tempo da letra (KAR) ---------- */
+  function mudarAvanco(d) {
+    estado.avanco = Math.max(-1, Math.min(2, Math.round((estado.avanco + d) * 10) / 10));
+    guardar(); desenhar(); acordarBarra();
+  }
+
   /* ---------- controles ---------- */
   function pausar() { if (video && !acabou) { if (video.paused) video.play(); else video.pause(); } }
   function recomecar() { if (video && !emAnuncio) { acabou = false; pararContagem(); fecharCortina(); video.currentTime = 0; video.play(); } }
@@ -288,7 +308,7 @@
     barra.classList.remove('escondida');
     document.documentElement.style.cursor = '';
     if (!naTelaInicial) tempoBarra = setTimeout(() => {
-      if (video?.paused || barra.matches(':hover')) return acordarBarra();
+      if (video?.paused || barra.matches(':hover') || !ajuste.hidden) return acordarBarra();
       barra.classList.add('escondida');
       document.documentElement.style.cursor = 'none';
     }, 4000);
@@ -302,6 +322,11 @@
     btValor.textContent = nomeTom(semitons);
     btMenos.disabled = semitons <= -TOM_MAX;
     btMais.disabled = semitons >= TOM_MAX;
+    btLetra.hidden = estado.atual?.tipo !== 'kar' || !naPaginaLocal;
+    if (btLetra.hidden || naTelaInicial) ajuste.hidden = true;
+    const s = estado.avanco, letra = document.querySelector('#karaoke-letra');
+    quanto.textContent = !s ? 'Letra junto com o som' : 'Letra ' + Math.abs(s).toFixed(1).replace('.', ',') + ' s ' + (s > 0 ? 'antes' : 'depois') + ' do som';
+    if (letra) letra.dataset.avanco = s;
     btPausa.textContent = video?.paused ? 'Continuar' : 'Pausar';
     btTela.textContent = naTelaInicial ? 'Ver a letra' : 'Escolher música';
     nome.textContent = estado.atual?.titulo || '';
@@ -319,8 +344,16 @@
 
   /* ---------- busca ---------- */
   const MINHAS = 'Minhas músicas', PRIMEIRO = Object.keys(SUGESTOES)[0];
-  const marcarGrupo = g => { for (const b of grupos.children) b.setAttribute('aria-pressed', String(b.textContent === g)); };
-  async function mostrarMinhas() {
+  const marcarGrupo = g => { estilos.hidden = true; for (const b of grupos.children) b.setAttribute('aria-pressed', String(b.textContent === g)); };
+  const TODAS = 'Todas', OUTRAS = 'Outras';
+  // Quantas músicas da pasta há em cada estilo, na ordem dos tópicos.
+  function contarEstilos(musicas) {
+    const n = new Map(Object.keys(SUGESTOES).map(g => [g, 0]));
+    for (const m of musicas) for (const e of m.estilos.length ? m.estilos : [OUTRAS]) if (e !== OUTRAS) n.set(e, (n.get(e) || 0) + 1);
+    n.set(OUTRAS, musicas.filter(m => !m.estilos.length).length);
+    return [...n].filter(([, q]) => q);
+  }
+  async function mostrarMinhas(estilo = TODAS) {
     const minha = ++vez;
     marcarGrupo(MINHAS);
     cartoes.replaceChildren();
@@ -328,15 +361,25 @@
     await lerPasta();
     if (minha !== vez) return;
     const tocam = pasta.musicas.filter(m => m.tipo !== 'fechado'), fechadas = pasta.musicas.filter(m => m.tipo === 'fechado');
+    const contados = contarEstilos(tocam), temEstilos = contados.some(([e]) => e !== OUTRAS);
+    estilos.hidden = !temEstilos;
+    estilos.replaceChildren(...[[TODAS, tocam.length], ...contados].map(([e, q]) =>
+      el('button', { textContent: e + ' (' + q + ')', 'aria-pressed': String(e === estilo), aoClicar: () => mostrarMinhas(e) })));
+    if (estilo !== TODAS) {
+      aviso.hidden = true;
+      return listar(tocam.filter(m => estilo === OUTRAS ? !m.estilos.length : m.estilos.includes(estilo)));
+    }
     const n = tocam.length, frases = [];
     if (!pasta.musicas.length) frases.push('A pasta está vazia. Coloque nela vídeos MP4, arquivos KAR, ou o MP3 e o CDG da música com o mesmo nome.');
     if (n) frases.push(n + (n === 1 ? ' música toca direto da pasta.' : ' músicas tocam direto da pasta.'));
     if (fechadas.length) frases.push('Em ST3 ou MK1, que só tocam no programa original: ' + fechadas.length + '. Clique em uma para procurar a música no YouTube.');
     if (pasta.outros) frases.push(pasta.outros + (pasta.outros === 1 ? ' arquivo está em um formato que não toca aqui.' : ' arquivos estão em formatos que não tocam aqui.'));
     aviso.textContent = frases.join(' ');
-    // Com milhares de músicas, a lista cresce aos poucos.
-    const resto = tocam.concat(fechadas);
-    const botao = (titulo, nota, aoClicar) => el('button', { className: 'cartao', aoClicar }, el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: nota })));
+    listar(tocam.concat(fechadas));
+  }
+  const botao = (titulo, nota, aoClicar) => el('button', { className: 'cartao', aoClicar }, el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: nota })));
+  // Com milhares de músicas, a lista cresce aos poucos.
+  function listar(resto) {
     const abrir = botao('Abrir a pasta', 'REPO DE MUSICAS', () => pedir('abrirPasta'));
     const mais = botao('Mostrar mais', '', () => {
       mais.before(...resto.splice(0, 300).map(cartaoDaPasta));
@@ -349,11 +392,18 @@
   function mostrarGrupo(g) {
     marcarGrupo(g);
     aviso.hidden = true;
-    cartoes.replaceChildren(...SUGESTOES[g].map(s => {
+    const minha = vez, sugestoes = SUGESTOES[g].map(s => {
       const [titulo, artista] = s.split('|');
       return el('button', { className: 'cartao', aoClicar: () => { campo.value = titulo + ' ' + artista; buscar(); } },
         el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: artista })));
-    }));
+    });
+    cartoes.replaceChildren(...sugestoes);
+    // Antes das sugestões, o caminho para todas as da pasta no mesmo estilo.
+    const juntar = () => {
+      const n = pasta.musicas.filter(m => m.tipo !== 'fechado' && m.estilos.includes(g)).length;
+      if (minha === vez && n) cartoes.prepend(botao('Ver as da sua pasta', n + (n === 1 ? ' música: ' : ' músicas: ') + g, () => mostrarMinhas(g)));
+    };
+    if (lida) juntar(); else lerPasta().then(juntar);
   }
   function lerResultados(html) {
     const m = html.match(/ytInitialData\s*=\s*(\{.*?\});\s*<\/script>/s);
@@ -538,7 +588,7 @@
     mostrarMinhas();
     avisar('Sem internet: só as músicas da sua pasta', 6000);
   } else mostrarGrupo(PRIMEIRO);
-  chrome.storage.local.get(['fila', 'atual', 'tons']).then(g => {
+  chrome.storage.local.get(['fila', 'atual', 'tons', 'avanco']).then(g => {
     Object.assign(estado, g);
     if (idDaPagina) {
       if (estado.atual?.id !== idDaPagina) estado.atual = { id: idDaPagina, titulo: 'Música' };

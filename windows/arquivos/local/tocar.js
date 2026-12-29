@@ -13,7 +13,7 @@ function tocarKar() {
     if (data.feito) dispatchEvent(new CustomEvent('karaoke-preparo', { detail: String(data.feito) }));
     if (data.som) { video.src = URL.createObjectURL(data.som); operario.terminate(); }
   };
-  operario.postMessage({ musica: endereco, instrumentos: ['instrumentos.1', 'instrumentos.2'] });
+  operario.postMessage({ musica: endereco, instrumentos: ['instrumentos.1', 'instrumentos.2'], palavras: 'https://listas-do-karaoke.example/palavras.txt' });
 }
 addEventListener('karaoke-kar', tocarKar);
 tocarKar();
@@ -21,30 +21,45 @@ tocarKar();
 function mostrarLetra(blocos, video, tela) {
   if (!blocos.length) return;
   const inicio = b => b[0][0].t, fim = b => b.at(-1).at(-1).t;
+  const limpa = t => t.replace(/_/g, ' '); // alguns arquivos usam _ para juntar vogais
+  const tamanho = l => l.reduce((n, s) => n + s.s.length, 0);
   let mostrado = -1, silabas = [], espera;
   function desenhar(i) {
     mostrado = i;
     silabas = [];
     espera = document.createElement('div');
     espera.className = 'espera';
-    const maior = Math.max(16, ...blocos[i].map(l => l.reduce((n, s) => n + s.s.length, 0)));
-    tela.style.fontSize = Math.min(6.4, 150 / maior) + 'vw';
-    tela.replaceChildren(espera, ...blocos[i].map(l => {
+    const linhas = blocos[i].map(l => {
       const p = document.createElement('p');
       for (const s of l) {
         const e = document.createElement('span');
-        e.textContent = s.s;
+        e.textContent = limpa(s.s);
         silabas.push([s.t, e]);
         p.append(e);
       }
       return p;
-    }));
+    });
+    // Os próximos versos ficam à vista, menores, para dar tempo de ler antes de cantar.
+    const seguintes = (blocos[i + 1] || []).slice(0, 2), depois = seguintes.map(l => {
+      const p = document.createElement('p');
+      p.className = 'depois';
+      p.textContent = l.map(s => limpa(s.s)).join('');
+      return p;
+    });
+    const maior = Math.max(16, ...blocos[i].map(tamanho), ...seguintes.map(l => tamanho(l) * 0.7));
+    tela.style.fontSize = `min(5.8vw, ${150 / maior}vw, calc((100vh - 104px - 8vw) / 8.6))`;
+    tela.replaceChildren(espera, ...linhas, ...depois);
   }
   (function quadro() {
-    const t = video.currentTime;
-    // O bloco seguinte entra logo depois da última sílaba, com tempo de ler antes de cantar.
+    // A palavra acende um pouco antes do som, para dar tempo de cantar. O quanto se escolhe em "Ajustar letra".
+    const t = video.currentTime + (+tela.dataset.avanco || 0);
+    // O bloco troca logo depois da última sílaba; se a pausa é curta, no meio dela.
     let i = 0;
-    while (i + 1 < blocos.length && t >= Math.min(fim(blocos[i]) + 1, inicio(blocos[i + 1]) - 0.3)) i++;
+    while (i + 1 < blocos.length) {
+      const f = fim(blocos[i]);
+      if (t < Math.max(f + 0.05, Math.min(f + 1, (f + inicio(blocos[i + 1])) / 2))) break;
+      i++;
+    }
     if (i !== mostrado) desenhar(i);
     for (const [quando, e] of silabas) e.classList.toggle('cantada', t >= quando);
     const falta = inicio(blocos[i]) - t, antes = i ? fim(blocos[i - 1]) : -9;

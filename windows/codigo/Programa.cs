@@ -15,9 +15,9 @@ static class Programa
     [STAThread]
     static void Main()
     {
-        using (new Mutex(true, "KaraokeDaCasa", out bool primeiro))
+        using (var vez = new Mutex(true, "KaraokeDaCasa", out bool primeiro))
         {
-            if (!primeiro) return; // já está aberto
+            if (!primeiro && !Atualizador.EsperarAntigo(vez)) return; // já está aberto
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Janela());
@@ -61,7 +61,7 @@ class Janela : Form
         abrindo.BringToFront();
         Load += async (s, e) =>
         {
-            try { await Iniciar(); }
+            try { await Iniciar(); await Atualizador.Procurar(this, false); }
             catch (WebView2RuntimeNotFoundException)
             {
                 MessageBox.Show(this, "Falta o Microsoft Edge WebView2 neste computador.\n\nInstale pelo site da Microsoft (procure por \"WebView2 Runtime\") e abra o karaokê de novo.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -95,6 +95,9 @@ class Janela : Form
         string pasta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "REPO DE MUSICAS");
         Directory.CreateDirectory(pasta);
         nucleo.SetVirtualHostNameToFolderMapping("karaoke-da-casa.example", Path.Combine(arquivos, "local"), CoreWebView2HostResourceAccessKind.DenyCors);
+        // Listas de palavras e de estilos, as mesmas do Karaokê na TV. Sem elas o programa funciona, só sem esses recursos.
+        string listas = Path.Combine(arquivos, "tv"), estilos = Path.Combine(listas, "estilos.txt");
+        if (Directory.Exists(listas)) nucleo.SetVirtualHostNameToFolderMapping("listas-do-karaoke.example", listas, CoreWebView2HostResourceAccessKind.Allow);
         nucleo.SetVirtualHostNameToFolderMapping("musicas-do-karaoke.example", pasta, CoreWebView2HostResourceAccessKind.Allow);
 
         // Links de anúncios e outros sites abrem no navegador normal.
@@ -135,7 +138,7 @@ class Janela : Form
                 case "\"telaCheia\"": AlternarTelaCheia(); break;
                 case "\"abrirPasta\"": Process.Start("explorer.exe", "\"" + pasta + "\""); break;
                 case "\"musicas\"":
-                    string lista = await System.Threading.Tasks.Task.Run(() => ListarMusicas(pasta));
+                    string lista = await System.Threading.Tasks.Task.Run(() => ListarMusicas(pasta, estilos));
                     nucleo.PostWebMessageAsJson(lista);
                     break;
             }
@@ -170,8 +173,11 @@ class Janela : Form
     static readonly string[] NaoTocam = { ".avi", ".wmv", ".mpg", ".mpeg", ".vob", ".flv", ".rmvb", ".wma", ".zip", ".rar", ".7z" };
 
     // Só lê a pasta: nunca muda nem apaga nada nela.
-    static string ListarMusicas(string pasta)
+    static string ListarMusicas(string pasta, string listaDeEstilos)
     {
+        // Cada música com seus estilos, pelo nome do arquivo.
+        var estilos = new Musicas(pasta, listaDeEstilos, Midis.Concat(Videos).Concat(Sons).ToArray()).Todas.ToDictionary(m => m.Busca.Trim(), m => m.Estilos);
+        Func<string, IEnumerable<string>> estilosDe = a => estilos.TryGetValue(Musicas.Simples(Musicas.Arrumar(Path.GetFileNameWithoutExtension(a))), out var e) ? e : Enumerable.Empty<string>();
         var musicas = new SortedDictionary<string, object>(StringComparer.CurrentCultureIgnoreCase);
         // Coleções diferentes costumam trazer o mesmo arquivo: nome e tamanho iguais aparecem uma vez só.
         var vistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -199,11 +205,11 @@ class Janela : Form
                 {
                     letras.TryGetValue(Path.GetFileNameWithoutExtension(a), out string letra);
                     if (video) letra = null;
-                    musicas[Relativo(pasta, a)] = new { arquivo = Relativo(pasta, a), letra = letra == null ? null : Relativo(pasta, letra), tipo = video ? "video" : letra != null ? "letra" : "som" };
+                    musicas[Relativo(pasta, a)] = new { arquivo = Relativo(pasta, a), letra = letra == null ? null : Relativo(pasta, letra), tipo = video ? "video" : letra != null ? "letra" : "som", estilos = estilosDe(a) };
                 }
                 else if (Midis.Contains(Extensao(a)) || Fechados.Contains(Extensao(a)))
                 {
-                    if (vistos.Add(Path.GetFileName(a) + "|" + tamanhos[a])) musicas[Relativo(pasta, a)] = new { arquivo = Relativo(pasta, a), letra = (string)null, tipo = Midis.Contains(Extensao(a)) ? "kar" : "fechado" };
+                    if (vistos.Add(Path.GetFileName(a) + "|" + tamanhos[a])) musicas[Relativo(pasta, a)] = new { arquivo = Relativo(pasta, a), letra = (string)null, tipo = Midis.Contains(Extensao(a)) ? "kar" : "fechado", estilos = estilosDe(a) };
                 }
                 else if (NaoTocam.Contains(Extensao(a))) outros++;
             }
