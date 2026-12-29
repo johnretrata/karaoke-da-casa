@@ -90,9 +90,19 @@
   vidro.className = 'vidro';
   achar('.tudo').prepend(vidro);
   vidro.addEventListener('click', () => window.dispatchEvent(new MouseEvent('mousemove')));
+
+  // Durante a música os botões somem em 3 segundos. Com a música parada, ou na lista, eles ficam.
+  // Depois de um toque, o celular continua achando que o dedo está em cima da barra, e isso a prendia na tela.
+  barra.matches = s => s !== ':hover' && Element.prototype.matches.call(barra, s);
+  const inicio = achar('.inicio');
+  let mexeu = Date.now();
+  barra.addEventListener('pointerdown', () => { mexeu = Date.now(); });
+  new MutationObserver(() => { if (!barra.classList.contains('escondida')) mexeu = Date.now(); }).observe(barra, { attributes: true, attributeFilter: ['class'] });
   setInterval(() => {
-    const player = document.querySelector('#movie_player');
+    const player = document.querySelector('#movie_player'), video = player?.querySelector('video.html5-main-video');
     vidro.hidden = !player || player.classList.contains('ad-showing') || player.classList.contains('ytp-error');
+    if (vidro.hidden || !video || video.paused || !inicio.hidden || !cortina.hidden) mexeu = Date.now();
+    else if (Date.now() - mexeu >= 3000) barra.classList.add('escondida');
   }, 250);
 
   window.karaokeVoltar = () => {

@@ -7,6 +7,9 @@
   estilo.textContent = `
     button { -webkit-tap-highlight-color: transparent; }
     #cheia { display: none; }
+    #barra, #nome { transition: transform .25s, opacity .25s; }
+    .semBarra #barra { transform: translateY(100%); pointer-events: none; }
+    .semBarra #nome { opacity: 0; }
     .abas { display: flex; flex: none; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: #0a1f8f; }
     .abas button { flex: 1; margin: 0; min-height: 42px; padding: 0; border: 0; border-radius: 11px; background: none; font-size: 16px; font-weight: 600; }
     .abas [aria-current] { background: #1a34b8; box-shadow: inset 0 -3px #ffd91a; }`;
@@ -26,6 +29,24 @@
   campo.blur();
   campo.focus = () => {};
   campo.enterKeyHint = 'search';
+
+  // Durante a música os botões somem em 3 segundos e voltam com um toque na tela.
+  // Com a música parada, na lista ou nos Ajustes, eles ficam.
+  const som = id('som'), tocador = id('tocador'), corpo = document.body.classList;
+  let mexeu = Date.now();
+  document.addEventListener('pointerdown', () => { mexeu = Date.now(); }, true);
+  document.addEventListener('click', e => {
+    if (!corpo.contains('semBarra')) return;
+    // O toque que traz os botões de volta não aperta nenhum deles.
+    e.stopPropagation();
+    e.preventDefault();
+    corpo.remove('semBarra');
+  }, true);
+  setInterval(() => {
+    const cantando = !som.paused && !tocador.className && id('ajuste').classList.contains('oculto');
+    if (!cantando) mexeu = Date.now();
+    corpo.toggle('semBarra', cantando && (corpo.contains('semBarra') || Date.now() - mexeu >= 3000));
+  }, 250);
 
   // Voltar: da letra para a lista, e da lista para o YouTube.
   window.karaokeVoltar = () => {
