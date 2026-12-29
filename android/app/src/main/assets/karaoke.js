@@ -304,18 +304,21 @@
     btMais.disabled = semitons >= TOM_MAX;
     btPausa.textContent = video?.paused ? 'Continuar' : 'Pausar';
     btTela.textContent = naTelaInicial ? 'Ver a letra' : 'Escolher música';
-    nome.textContent = estado.atual?.titulo || '';
-    seguinte.textContent = estado.fila[0] ? 'Depois: ' + estado.fila[0].titulo : 'Fila vazia';
+    const comNome = m => m.titulo + (m.por ? ' (' + m.por + ')' : '');
+    nome.textContent = estado.atual ? comNome(estado.atual) : '';
+    seguinte.textContent = estado.fila[0] ? 'Depois: ' + comNome(estado.fila[0]) : 'Fila vazia';
     filaVazia.hidden = estado.fila.length > 0;
     filaLista.replaceChildren(...estado.fila.map((m, i) => el('li', {},
-      el('span', { textContent: m.titulo }),
+      el('span', { textContent: comNome(m) }),
       i ? el('button', { textContent: '↑', title: 'Cantar antes', 'aria-label': 'Subir ' + m.titulo, aoClicar: () => {
         estado.fila.splice(i - 1, 0, ...estado.fila.splice(i, 1)); guardar(); desenhar();
       } }) : null,
       el('button', { textContent: '×', title: 'Tirar da fila', 'aria-label': 'Tirar ' + m.titulo, aoClicar: () => {
         estado.fila.splice(i, 1); guardar(); desenhar();
       } }))));
+    contarAosConvidados?.();
   }
+  let contarAosConvidados;
 
   /* ---------- busca ---------- */
   const MINHAS = 'Minhas músicas', PRIMEIRO = Object.keys(SUGESTOES)[0];
@@ -548,6 +551,18 @@
     }
     desenhar(); acordarBarra();
     if (naTelaInicial) campo.focus();
+    // Só no app: outros celulares colocam músicas na fila.
+    if (typeof CONVIDADOS !== 'undefined') contarAosConvidados = CONVIDADOS({
+      el, estado, raiz, avisar,
+      tocando: !!idDaPagina,
+      pedir: m => {
+        if ((!idDaPagina || acabou) && !saindo && !estado.fila.length) return tocar(m);
+        estado.fila.push(m);
+        guardar();
+        if (!saindo) desenhar();
+      },
+      tirar: qual => { estado.fila = estado.fila.filter(m => !qual(m)); guardar(); desenhar(); },
+    });
   });
   new MutationObserver(() => { const t = 'Karaokasa'; if (document.title !== t) document.title = t; })
     .observe(document.documentElement, { childList: true, subtree: true });

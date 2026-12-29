@@ -2,6 +2,7 @@ package br.karaokedacasa;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -57,7 +58,7 @@ final class Procura {
     }
 
     /** Testa todos os conhecidos ao mesmo tempo, mas vale a ordem da lista: em casa, o Wi-Fi ganha do ZeroTier. */
-    private static String primeiro(List<String> conhecidos) {
+    static String primeiro(List<String> conhecidos) {
         if (conhecidos.isEmpty()) return null;
         ExecutorService turma = Executors.newFixedThreadPool(conhecidos.size());
         try {
@@ -123,13 +124,22 @@ final class Procura {
         return pagina != null && (pagina.contains("<title>Karaokasa</title>") || pagina.contains("<title>Karaokê da Casa</title>")) && pagina.contains("tv/tv.js");
     }
 
-    private static String baixar(String url, int espera) {
+    private static String baixar(String url, int espera) { return enviar(url, null, espera); }
+
+    /** Com corpo, é um POST. Devolve null se o PC não respondeu direito. */
+    static String enviar(String url, String corpo, int espera) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(url).openConnection(Proxy.NO_PROXY);
-            c.setConnectTimeout(espera);
+            c.setConnectTimeout(Math.min(espera, 5000));
             c.setReadTimeout(espera);
             c.setInstanceFollowRedirects(false);
+            if (corpo != null) {
+                byte[] dados = corpo.getBytes(StandardCharsets.UTF_8);
+                c.setDoOutput(true);
+                c.setFixedLengthStreamingMode(dados.length);
+                try (OutputStream s = c.getOutputStream()) { s.write(dados); }
+            }
             if (c.getResponseCode() != 200) return null;
             byte[] b = new byte[40000];
             int total = 0;

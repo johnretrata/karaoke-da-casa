@@ -35,20 +35,27 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.UserAgentMetadata;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Mostra o YouTube com a nossa tela por cima, como o programa do Windows. */
 public class Tela extends Activity {
@@ -59,7 +66,7 @@ public class Tela extends Activity {
     private static final String ATUALIZAR = "https://www.youtube.com/karaoke-da-casa/atualizar";
     /** Endereço inventado, atendido pelo próprio app: o processador de som precisa vir do mesmo site da página. */
     private static final String SOM = "/karaoke-da-casa/stretch.js";
-    private static final String[] ROTEIROS = {"chrome.js", "stretch.js", "tom.js", "cdg.js", "sugestoes.js", "karaoke.js", "android.js"};
+    private static final String[] ROTEIROS = {"chrome.js", "stretch.js", "tom.js", "cdg.js", "sugestoes.js", "palco.js", "convidados.js", "karaoke.js", "android.js"};
 
     private FrameLayout caixa;
     private LinearLayout aviso;
@@ -75,6 +82,7 @@ public class Tela extends Activity {
     private int busca;
     private int quedas;
     private Atualizacao atualizacao;
+    private final ExecutorService recados = Executors.newCachedThreadPool();
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -234,10 +242,66 @@ public class Tela extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(web, roteiro, Collections.singleton("https://www.youtube.com"));
         }
+        // A página do YouTube, em https, não pode falar com o PC. O app leva só os recados dos convidados.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "karaokasaPc", Collections.singleton("https://www.youtube.com"), (v, recado, origem, principal, resposta) -> {
+                if (principal && recado.getData() != null) falarComPc(recado.getData(), resposta);
+            });
+        }
         ViewGroup.LayoutParams tudo = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         caixa.addView(web, tudo);
         caixa.addView(aviso, tudo);
         abrir();
+    }
+
+    private void falarComPc(String recado, JavaScriptReplyProxy resposta) {
+        int id, espera;
+        String caminho, corpo;
+        try {
+            JSONObject p = new JSONObject(recado);
+            id = p.getInt("id");
+            caminho = p.getString("caminho");
+            corpo = p.isNull("corpo") ? null : p.getString("corpo");
+            espera = Math.max(1000, Math.min(40000, p.optInt("espera", 10000)));
+        } catch (JSONException e) {
+            return;
+        }
+        List<String> antigos = new ArrayList<>(conhecidos);
+        String usado = pc, sala = sala();
+        recados.execute(() -> {
+            String texto = null;
+            if (caminho.equals("achar") || caminho.equals("procurar")) {
+                String achado = caminho.equals("achar") ? Procura.primeiro(antigos) : Procura.procurar(antigos);
+                if (achado != null) {
+                    String ligacao = Procura.enviar(achado + "/ligacao", null, 5000);
+                    try {
+                        texto = new JSONObject().put("pc", achado).put("sala", sala).put("ligacao", ligacao).toString();
+                    } catch (JSONException e) { /* fica sem resposta */ }
+                    runOnUiThread(() -> { pc = achado; guardar(achado, new ArrayList<>()); });
+                }
+            } else if (usado != null && caminho.matches("sala/(palco|estado)\\?[\\w=&]*")) {
+                texto = Procura.enviar(usado + "/" + caminho, corpo, espera);
+            }
+            String r = texto;
+            runOnUiThread(() -> {
+                if (web == null || isFinishing()) return;
+                try {
+                    resposta.postMessage(new JSONObject().put("id", id).put("texto", r == null ? JSONObject.NULL : r).toString());
+                } catch (JSONException | IllegalStateException e) { /* a página já trocou */ }
+            });
+        });
+    }
+
+    /** O código da sala vale para as duas abas, para os convidados não lerem o QR code de novo. */
+    private String sala() {
+        String s = getPreferences(MODE_PRIVATE).getString("sala", "");
+        if (!s.isEmpty()) return s;
+        String letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        SecureRandom acaso = new SecureRandom();
+        StringBuilder novo = new StringBuilder();
+        while (novo.length() < 5) novo.append(letras.charAt(acaso.nextInt(letras.length())));
+        getPreferences(MODE_PRIVATE).edit().putString("sala", novo.toString()).apply();
+        return novo.toString();
     }
 
     private void abrir() {
@@ -271,7 +335,7 @@ public class Tela extends Activity {
             runOnUiThread(() -> { if (!outros.isEmpty()) guardar(endereco, outros); });
         }).start();
         avisar("Abrindo as músicas do PC…", false);
-        web.loadUrl(endereco + "/");
+        web.loadUrl(endereco + "/?sala=" + sala());
     }
 
     private void guardar(String endereco, List<String> doPc) {
@@ -361,6 +425,7 @@ public class Tela extends Activity {
     @Override
     protected void onDestroy() {
         atualizacao.fechar();
+        recados.shutdownNow();
         caixa.removeAllViews();
         if (web != null) web.destroy();
         super.onDestroy();

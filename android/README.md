@@ -1,6 +1,6 @@
 # Karaokasa para Android
 
-App para celular com Android 8 ou mais novo. Abre o YouTube com a tela do karaokê por cima: busca, fila e mudança de tom de -7 a +7. Versão 0.4.3.
+App para celular com Android 8 ou mais novo. Abre o YouTube com a tela do karaokê por cima: busca, fila e mudança de tom de -7 a +7. Versão 0.5.0.
 
 O botão "Músicas do PC" abre, pela rede de casa, as músicas que o programa Karaokasa na TV (Windows) oferece. O app procura o PC sozinho, na rede local, e guarda o endereço do ZeroTier para usar fora de casa. Aceita também o endereço digitado.
 
