@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Teste do YouTube na TV</title>
+<!-- Página de teste: diz se o navegador da TV toca um vídeo do YouTube dentro da página e se deixa mexer no som dele. -->
+<style>
+  body { margin: 0; padding: 2vw; background: #071666; color: #fff; font: 700 2vw/1.35 "Segoe UI", system-ui, sans-serif; }
+  h1 { margin: 0 0 1vw; font-size: 2.8vw; }
+  .lado { display: flex; gap: 2vw; }
+  #video { width: 44vw; height: 24.75vw; background: #000; flex: none; }
+  #video iframe { width: 100%; height: 100%; border: 0; }
+  ol { margin: 0; padding-left: 2.5vw; }
+  li { margin-bottom: .8vw; }
+  .sim { color: #7dff9a; } .nao { color: #ffb0a0; } .espera { color: #b9c5ff; }
+  button { margin: 1.2vw 1vw 0 0; padding: 1vw 2vw; border: 0; border-radius: 1vw; background: #ffd91a; color: #0b1440; font: inherit; cursor: pointer; }
+  button:focus { outline: .4vw solid #fff; }
+  #fim { margin: 1.2vw 0 0; color: #ffd91a; }
+</style>
+<h1>Teste do YouTube na TV</h1>
+<div class="lado">
+  <div id="video"></div>
+  <ol id="lista"></ol>
+</div>
+<button id="comecar" autofocus>Começar o teste</button><button id="voltar">Voltar ao karaokê</button>
+<p id="fim">Clique em "Começar o teste" e espere uns 20 segundos.</p>
+<script>
+  var lista = document.getElementById('lista'), fim = document.getElementById('fim'), linhas = {}, notas = {}, quadro = null, tempo = 0, erro = 0;
+  function dizer(chave, texto, ok) {
+    var li = linhas[chave] || (linhas[chave] = lista.appendChild(document.createElement('li')));
+    li.textContent = texto;
+    li.className = ok === undefined ? 'espera' : ok ? 'sim' : 'nao';
+    notas[chave] = texto;
+  }
+  document.getElementById('voltar').onclick = function () { location.href = '/'; };
+  // O player do YouTube conta por mensagens se está tocando, em que segundo está e se deu erro.
+  addEventListener('message', function (e) {
+    if (!quadro || e.source !== quadro.contentWindow || e.origin !== 'https://www.youtube.com') return;
+    try {
+      var m = JSON.parse(e.data);
+      if (m.event === 'onError') erro = m.info;
+      if (m.info && m.info.currentTime > tempo) tempo = m.info.currentTime;
+    } catch (x) { /* outra mensagem do player */ }
+  });
+  document.getElementById('comecar').onclick = function () {
+    this.disabled = true;
+    tempo = erro = 0;
+    fim.textContent = 'Testando…';
+    dizer('video', 'Vídeo dentro da página: abrindo', undefined);
+    quadro = document.createElement('iframe');
+    quadro.allow = 'autoplay; encrypted-media';
+    quadro.referrerPolicy = 'strict-origin-when-cross-origin';
+    quadro.src = 'https://www.youtube.com/embed/GTBu2_EXvn0?autoplay=1&enablejsapi=1&playsinline=1&origin=' + encodeURIComponent(location.origin);
+    quadro.onload = function () { quadro.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', 'https://www.youtube.com'); };
+    document.getElementById('video').replaceChildren(quadro);
+
+    dizer('seguro', 'Página segura (https): ' + (isSecureContext ? 'sim' : 'não'), isSecureContext);
+    var captura = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    dizer('captura', 'Gravar o som da própria página: ' + (captura ? 'existe' : 'não existe'), captura);
+    var audio = false;
+    try { var c = new AudioContext(); audio = !!c.audioWorklet; c.close(); } catch (x) { /* sem áudio */ }
+    dizer('audio', 'Mudar o tom de um som liberado: ' + (audio ? 'dá' : 'não dá'), audio);
+
+    setTimeout(function () {
+      var dentro = false;
+      try { dentro = !!quadro.contentWindow.document.querySelector('video'); } catch (x) { /* bloqueado pelo navegador */ }
+      dizer('som', 'Acesso ao som do YouTube: ' + (dentro ? 'liberado' : 'bloqueado pelo navegador'), dentro);
+      var toca = tempo > 1;
+      dizer('video', 'Vídeo dentro da página: ' + (toca ? 'tocou ' + Math.round(tempo) + ' s' : erro ? 'não abriu, erro ' + erro : 'não começou sozinho'), toca);
+      fim.textContent = 'Pronto. Tire uma foto desta tela.' + (toca ? '' : ' Se o vídeo estiver parado, clique nele e veja se toca.');
+      document.getElementById('comecar').disabled = false;
+      notas.navegador = navigator.userAgent;
+      fetch('/relato', { method: 'POST', body: 'teste do YouTube ' + JSON.stringify(notas) }).catch(function () {});
+    }, 20000);
+  };
+</script>
+</html>

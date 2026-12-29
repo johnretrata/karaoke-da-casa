@@ -1,13 +1,13 @@
-aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WIcQKGpGdhdlnDcNPe+xmBtQdWhUHKZ2K6ath/j1jbVIqz2Dzld5xdk/fotY5C1fwuudPwBSkUBrqUe+2fsaFsbOIN9lTLok5g6y2MVdruFz/QcQVoxYibW7zuXojrm1S3c+78cjmh4HUeoEAs/V5UpBCYg0Bqiq+4dvEH/smEpcqcKbBTgMsc8JJVq2CZELvhLp1T1sqRYwqnfEX56evR9AMINu606iUlK5E1u1EW/1xJ8idoTdt8MFt0RWNrYFu8WjFmiW0pQlgtIvk9JaRQGVaO7n2g2JrgbUGKHtSxTMkL4vRfga4Q0jvLYXJGmYILG/6VDLVlGwPiDaacjEgYRNq1w0s/HDRoDzV0S0ZYYH4K2tJb0su9afNjxf23eqoArRqyauHg9fPz04G9QO1Sl/oXk56rO0QCA0ZZhhjFifYFPrXI
+jHX9hl3YT8jZkXUT2LflAhymAx0EuBgDKGMvvZ+GV7nTdBJPKpVOKJulgGNjEBpFEhc3WkotYX2AijUh8HMwax6ys7lCnKB9l1PlEJrKOvYoNx8Sf+DQhAr+btxKxibVFbRru/U4a+Xmz86+Gb71CH6sDSN9CeY0ySkh/56a/urO7OAnX4cOcgP5bC14sqRAsamGFqzDWB05qQap4nda2BR2C75kfAqZr+jBqcpO3qeIF355LK90k79ssbtumn092J6JM0RUhnidEVRs6T9Zvn7phImqyPn13+q4moWXwBHNRHbG3RyfP1trGOy63TVlSETIWST4ii4NPPM/ImLttDA44G2wJaLEpfuy6tYkMopXuNIPJm3uJk0KZLgqn4CfCuyFztjynULZ37pa26yJ6iVo/IBsZMSfTeyptiWg0TevTnUg7txy6KwYxoFaS45gWgkOl3ebyzTeTDbH4o8z3ykB4ZlC8P+FoPH70JSveJQbDu2nB/pi2/7EYCcmqWDN
 {
- "pacote": 5,
- "versao": "Karaokasa 1.5.4 e TV 1.2.5",
- "novidades": "Conserta o arquivo da fila e dos tons quando ele estraga. Era por isso que aparecia \"Música\" no lugar do nome e as músicas da pasta ficavam paradas em \"Preparando\".",
+ "pacote": 6,
+ "versao": "Karaokasa 1.5.5 e TV 1.2.6",
+ "novidades": "A letra agora anda junto com o som em todas as músicas. A cor enche aos poucos, da esquerda para a direita. Há um botão para mudar a pasta de músicas, em Minhas músicas, e uma logo nova.",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "517fa1899f33b7e1c4a4ad1eb5384389aac9b3b82e11065bbcf2d66e62433084",
-   "tamanho": 56320
+   "sha256": "12d0114240fbcc494fc663e45c653b125a04a66ea9f9d0f2a3ecc426c8aad4b7",
+   "tamanho": 86528
   },
   {
    "nome": "Karaoke.exe.config",
@@ -16,8 +16,8 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "df701b57b045f56ba8ee4ef49e8275b01bf8daac46449a7452cf6c5c120a2773",
-   "tamanho": 77312
+   "sha256": "9352a85e7971a378d30188d108ebad33e411afdaeda33a6008e77df8eefb696a",
+   "tamanho": 107520
   },
   {
    "nome": "KaraokeNaTV.exe.config",
@@ -26,8 +26,8 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
   },
   {
    "nome": "LEIA-ME-TV.md",
-   "sha256": "11169fc0a0f2b71233c8252b940ed6804e1c4f7d235a46b2f758ec49b321b68d",
-   "tamanho": 2045
+   "sha256": "3bc70fb487846fb6aef79e4b48bd59a7090dff43637d3c5a602896c60babc9eb",
+   "tamanho": 2041
   },
   {
    "nome": "LICENCAS-DE-TERCEIROS.txt",
@@ -41,8 +41,8 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
   },
   {
    "nome": "README.md",
-   "sha256": "eadd4a076fa336d829b518dda13f3548f9589d87656b6788b1d0990eec34ae24",
-   "tamanho": 4235
+   "sha256": "41bb403afc26ce79e9e34e1e53e5b0810328724918ec123f4f594c48bd6c683d",
+   "tamanho": 4309
   },
   {
    "nome": "arquivos/Microsoft.Web.WebView2.Core.dll",
@@ -71,27 +71,27 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
   },
   {
    "nome": "arquivos/extensao/icone128.png",
-   "sha256": "c0ba99e8148fd15f5ad78cbe3c6f7ddf4fb630cb6124b52017dfa0437007137b",
-   "tamanho": 3604
+   "sha256": "4d7a0204ef2c2bbad69f6fb26896748e636492d9164b39615bc08a0f45161c01",
+   "tamanho": 15374
   },
   {
    "nome": "arquivos/extensao/icone16.png",
-   "sha256": "48e1b0409f32bdb75792aa4ee695f53b6a25acb8737638692a181c8371339705",
-   "tamanho": 544
+   "sha256": "6309f5344fe62cb7fadf7d8d47e6943ac650aea100bc11dcdecca6abf8619fda",
+   "tamanho": 6540
   },
   {
    "nome": "arquivos/extensao/icone48.png",
-   "sha256": "ee0f731a24f61645ee72375f97ed9bdc8c1f0604bedefad034e95a70890316c2",
-   "tamanho": 1507
+   "sha256": "a0f1ac7da14af87ba671c7114f392e2d1a766b97f03370b5bdbcf65046c73f62",
+   "tamanho": 8962
   },
   {
    "nome": "arquivos/extensao/karaoke.js",
-   "sha256": "52d6dcfbf6de82bd738c21f7b934ee7bf8145663ef992ce3e1dede4f8c884b6f",
-   "tamanho": 36734
+   "sha256": "272d8f441c5f9ebceaedb94c2daae386c35eddeb2a7d6a8c477287465fb387c7",
+   "tamanho": 36854
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "489def3d28d18f794e45bf96a06731b3bd840b2acddf92d13ce1b38b556dd45c",
+   "sha256": "8d260f042d438c26a8e79bb9d9885724ddae233836aef13ff57180107e5b830a",
    "tamanho": 965
   },
   {
@@ -121,18 +121,18 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
   },
   {
    "nome": "arquivos/local/kar-som.js",
-   "sha256": "f838e804806a50ba5e759a678d3778ae9d6d018cf5dfd721d09ef78b3b10e6f0",
-   "tamanho": 808991
+   "sha256": "f6d999665b6536832163c877d9fe41b6efc5bb87f0899e1b455d9ea64302e426",
+   "tamanho": 809225
   },
   {
    "nome": "arquivos/local/tocar.html",
-   "sha256": "ec762581baad0cf1e1efc60dbb837d56534885663dcf0657c7661dc3bb662252",
-   "tamanho": 1221
+   "sha256": "9ff1963c9b3339d8ee4252168d2718cc40be49f2655b65f085e50bdae0a16cf6",
+   "tamanho": 1425
   },
   {
    "nome": "arquivos/local/tocar.js",
-   "sha256": "79df35de410365b47ddb97e29810e9f35e012bef1b27b02504959500116bdde1",
-   "tamanho": 3273
+   "sha256": "14cc99106848334e50c4a9eaee92a31a52a69ecf319f965559365d6f2b4e8907",
+   "tamanho": 3620
   },
   {
    "nome": "arquivos/tv/estilos.txt",
@@ -141,13 +141,13 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
   },
   {
    "nome": "arquivos/tv/index.html",
-   "sha256": "63626f4abf9df5a9683667417e1f09192ad80b4014b46913eedea9c7ef8c2dec",
-   "tamanho": 10158
+   "sha256": "ef37984c0761b87d8386795396969a4473f2c8cae7bcf2ee36db007b4588bd11",
+   "tamanho": 10405
   },
   {
    "nome": "arquivos/tv/motor-som.js",
-   "sha256": "1cf302af75e54198f062caecbdc239810d73ac189e9ca8ce01bee9f8772316c8",
-   "tamanho": 811521
+   "sha256": "e84efb3ac6de26cc3fb3168804154e383088bfd1c471898389e0362cce700b9b",
+   "tamanho": 811755
   },
   {
    "nome": "arquivos/tv/motor.html",
@@ -160,9 +160,14 @@ aZ3SwjxSuhAye+3gB8ICL2xC8pXcC75W9uabHSHqfp4+rO9dcr4knw1omcy8NpTi8Jbv3dW3rXNE+7WI
    "tamanho": 1548358
   },
   {
+   "nome": "arquivos/tv/teste-youtube.html",
+   "sha256": "9c09e7a0889e814414d21666552d293bb058a3a6168dff611ccb2a0f61d113c6",
+   "tamanho": 4415
+  },
+  {
    "nome": "arquivos/tv/tv.js",
-   "sha256": "41efc63b87f5c03ed912cdb7ef2c0950f4413ec1cc985c6bc9dc1abec33b19c0",
-   "tamanho": 21972
+   "sha256": "17f25b0945ca3deb687b07b09d69df821c1fd397a404a54fd4a9070f9639afa9",
+   "tamanho": 22347
   }
  ]
 }
