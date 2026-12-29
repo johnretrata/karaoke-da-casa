@@ -90,6 +90,10 @@ public class Tela extends Activity {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+        atualizacao = new Atualizacao(this);
+        atualizacao.procurar(false);
+        // Celular com o WebView desativado: sem este aviso o app fechava sozinho ao abrir.
+        if (WebViewCompat.getCurrentWebViewPackage(this) == null) { desistir(); return; }
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebResourceRequest pedido) {
@@ -101,8 +105,6 @@ public class Tela extends Activity {
             if (limpo != null) conhecidos.add(limpo);
         }
         criar();
-        atualizacao = new Atualizacao(this);
-        atualizacao.procurar(false);
     }
 
     private void montarAviso() {
@@ -120,7 +122,7 @@ public class Tela extends Activity {
         tentar = new Button(this);
         tentar.setText("Tentar de novo");
         tentar.setOnClickListener(v -> {
-            if (web == null) { quedas = 0; caixa.removeAllViews(); criar(); } else abrir();
+            if (web == null) recreate(); else abrir();
         });
         irAoPc = new Button(this);
         irAoPc.setText("Músicas do PC");
@@ -312,7 +314,7 @@ public class Tela extends Activity {
     /** O navegador do Android fechou sozinho várias vezes seguidas: para de insistir e explica. */
     private void desistir() {
         web = null;
-        avisar("O navegador interno do Android está falhando.\nAtualize o \"Android System WebView\" e o Chrome na Play Store e tente de novo.", true);
+        avisar("O navegador interno do Android está falhando ou desativado.\nAtive ou atualize o \"Android System WebView\" e o Chrome na Play Store e tente de novo.", true);
         caixa.addView(aviso);
     }
 

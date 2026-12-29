@@ -56,11 +56,28 @@ final class Atualizacao {
             }
             ocupado = false;
             if (estado == PackageInstaller.STATUS_SUCCESS || estado == PackageInstaller.STATUS_FAILURE_ABORTED) return;
-            erro(estado == PackageInstaller.STATUS_FAILURE_STORAGE
-                ? "Falta espaço no celular para instalar a versão nova."
-                : "O Android não aceitou a versão nova.\n\n" + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+            // A frase do Android vai no fim, em inglês e com o código: é ela que ajuda a achar a causa.
+            String detalhe = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            erro(porque(estado) + (detalhe == null ? "" : "\n\nDetalhe: " + detalhe));
         }
     };
+
+    private static String porque(int estado) {
+        switch (estado) {
+            case PackageInstaller.STATUS_FAILURE_STORAGE:
+                return "Falta espaço no celular. Apague algo que não usa e tente de novo.";
+            case PackageInstaller.STATUS_FAILURE_BLOCKED:
+                return "A proteção do celular bloqueou a instalação. Se aparecer um aviso do Play Protect, toque em \"Mais detalhes\" para ver a opção de instalar.";
+            case PackageInstaller.STATUS_FAILURE_CONFLICT:
+                return "O app que está no celular não combina com a versão nova. Desinstale o Karaokasa e instale de novo pela página de baixar. A fila e os tons salvos se perdem.";
+            case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE:
+                return "Este celular não aceita a versão nova.";
+            case PackageInstaller.STATUS_FAILURE_INVALID:
+                return "O arquivo chegou com defeito. Tente atualizar de novo.";
+            default:
+                return "O Android não terminou a instalação. Reinicie o celular e tente de novo.";
+        }
+    }
 
     Atualizacao(Tela tela) { this.tela = tela; }
 
