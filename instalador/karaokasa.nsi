@@ -98,7 +98,30 @@ Function .onInit
   ${GetOptions} $0 "/MUSICAS=" $Musicas ; para instalar sem janelas: /S /MUSICAS="D:\Músicas"
 FunctionEnd
 
+; A remoção apaga estes nomes de $INSTDIR. Se já houver algum que não veio do Karaokasa, é da pessoa: outra pasta, por favor.
+!macro Ocupa nome
+  ${If} ${FileExists} "$INSTDIR\${nome}"
+    StrCpy $Problema "A pasta $INSTDIR já tem outros arquivos (${nome}). Escolha uma pasta nova para o programa."
+  ${EndIf}
+!macroend
+Function ConferirPrograma
+  StrCpy $Problema ""
+  ${If} ${FileExists} "$INSTDIR\Karaoke.exe"
+  ${AndIf} ${FileExists} "$INSTDIR\arquivos\extensao\karaoke.js"
+    Return ; já é o Karaokasa
+  ${EndIf}
+  !include "${NOMES}"
+  !insertmacro Ocupa "versoes-antigas"
+  !insertmacro Ocupa "Desinstalar.exe"
+  !insertmacro Ocupa "${ESCOLHA}"
+FunctionEnd
+
 Function SairDoPrograma
+  Call ConferirPrograma
+  ${If} $Problema != ""
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$Problema"
+    Abort
+  ${EndIf}
   ; Sem permissão de escrita, as atualizações do próprio programa não funcionariam.
   ClearErrors
   CreateDirectory "$INSTDIR"
@@ -144,8 +167,25 @@ FunctionEnd
     StrCpy $Problema "Esta pasta tem mais do que músicas. Escolha uma pasta só para elas."
   ${EndIf}
 !macroend
+; Nem pode ficar dentro do que é apagado na remoção.
+!macro Dentro pasta
+  StrLen $R1 "${pasta}\"
+  StrCpy $R2 "$Musicas\" $R1
+  ${If} $R2 == "${pasta}\"
+    StrCpy $Problema "Esta pasta é usada pelo programa ou pelo Windows. Escolha uma pasta só de músicas."
+  ${EndIf}
+!macroend
 Function ConferirMusicas
   StrCpy $Problema ""
+  ; Endereço por extenso, sem ".." nem nomes curtos (PROGRA~1), para as comparações valerem.
+  System::Call 'kernel32::GetFullPathNameW(w "$Musicas", i ${NSIS_MAX_STRLEN}, w .R3, p 0) i.R2'
+  ${If} $R2 > 0
+    StrCpy $Musicas $R3
+  ${EndIf}
+  System::Call 'kernel32::GetLongPathNameW(w "$Musicas", w .R3, i ${NSIS_MAX_STRLEN}) i.R2'
+  ${If} $R2 > 0
+    StrCpy $Musicas $R3
+  ${EndIf}
   ${Do}
     StrCpy $R0 $Musicas 1 -1
     ${If} $R0 != "\"
@@ -175,11 +215,11 @@ Function ConferirMusicas
   !insertmacro Contem $R3
   ReadEnvStr $R3 "ProgramFiles(x86)"
   !insertmacro Contem $R3
-  StrLen $R1 "$WINDIR\"
-  StrCpy $R2 "$Musicas\" $R1
-  ${If} $R2 == "$WINDIR\"
-    StrCpy $Problema "Esta pasta é do Windows. Escolha uma pasta só de músicas."
-  ${EndIf}
+  !insertmacro Dentro $WINDIR
+  !insertmacro Dentro "$INSTDIR\arquivos"
+  !insertmacro Dentro "$INSTDIR\versoes-antigas"
+  !insertmacro Dentro "$LOCALAPPDATA\KaraokeDaCasa"
+  !insertmacro Dentro "$LOCALAPPDATA\KaraokeNaTV"
   ${If} $Problema == ""
     ClearErrors
     CreateDirectory "$Musicas"
@@ -200,10 +240,13 @@ FunctionEnd
 Section
   SetShellVarContext current
   Call EsperarFechar
-  Call SugerirMusicas
-  Call ConferirMusicas
+  Call ConferirPrograma
+  ${If} $Problema == ""
+    Call SugerirMusicas
+    Call ConferirMusicas
+  ${EndIf}
   ${If} $Problema != ""
-    MessageBox MB_OK|MB_ICONSTOP "$Problema$\r$\n$\r$\n$Musicas" /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "$Problema" /SD IDOK
     SetErrorLevel 3
     Abort
   ${EndIf}

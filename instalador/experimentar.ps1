@@ -12,10 +12,16 @@ function Fotografar($nome) {
 $app = "$env:LOCALAPPDATA\Programs\Karaokasa"; $musicas = 'C:\Músicas do João'
 $atalhos = "$([Environment]::GetFolderPath('Desktop'))\Karaokasa.lnk", "$([Environment]::GetFolderPath('Programs'))\Karaokasa\Karaokasa na TV.lnk"
 
-foreach ($p in 'C:\', $env:USERPROFILE, "$env:USERPROFILE\Downloads", $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData, "$env:WINDIR\Media") {
+foreach ($p in 'C:\', $env:USERPROFILE, "$env:USERPROFILE\Downloads", $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData, "$env:WINDIR\Media", "$env:SystemDrive\PROGRA~1", "$env:PUBLIC\..", "$app\arquivos\musicas", "$app\versoes-antigas", "$env:LOCALAPPDATA\KaraokeDaCasa\m", "$env:LOCALAPPDATA\KaraokeNaTV") {
   Conferir "recusa $p" ((Instalar "/MUSICAS=`"$p`"") -eq 3 -and -not (Test-Path "$app\Karaoke.exe"))
 }
-New-Item -ItemType Directory "$musicas\Internacionais" | Out-Null
+# Pasta que já é da pessoa: recusa e não mexe em nada.
+$dela = 'C:\Pasta dela'
+New-Item -ItemType Directory "$dela\arquivos" | Out-Null
+Set-Content "$dela\arquivos\carta.txt" 'minha'; Set-Content "$dela\README.md" 'meu'
+Conferir 'recusa a pasta que já tem arquivos da pessoa' ((Instalar "/MUSICAS=`"$musicas`" /D=$dela") -eq 3)
+Conferir 'e deixa tudo como estava' ((Get-ChildItem $dela -Recurse -File).Count -eq 2 -and (Get-Content "$dela\README.md") -eq 'meu')
+New-Item -ItemType Directory -Force "$musicas\Internacionais" | Out-Null
 Set-Content "$musicas\Internacionais\A-ha - Take On Me.kar" 'x'
 Conferir 'instala' ((Instalar "/MUSICAS=`"$musicas`"") -eq 0)
 Conferir 'atalhos' (-not ($atalhos | Where-Object { -not (Test-Path $_) }))
@@ -51,6 +57,7 @@ Conferir 'não instala com o programa aberto' ((Instalar '') -eq 2)
 $tv, $pc | ForEach-Object { $_.CloseMainWindow() | Out-Null; if (-not $_.WaitForExit(10000)) { $_.Kill() } }
 Start-Sleep 3
 
+Conferir 'com o programa instalado, recusa músicas dentro de arquivos' ((Instalar "/MUSICAS=`"$app\arquivos\musicas`"") -eq 3)
 Set-Content "$app\meu.txt" 'fica'
 Start-Process "$app\Desinstalar.exe" -ArgumentList '/S' -Wait
 foreach ($i in 1..15) { if (Test-Path "$app\arquivos") { Start-Sleep 1 } }
@@ -58,3 +65,9 @@ Start-Sleep 2
 Conferir 'remove só o que é do programa' ((Get-ChildItem $app -Name) -eq 'meu.txt')
 Conferir 'as músicas ficam' (Test-Path "$musicas\Internacionais\A-ha - Take On Me.kar")
 Conferir 'atalhos saem' (-not ($atalhos | Where-Object { Test-Path $_ }))
+# O que sobrou na pasta não atrapalha instalar de novo, e continua lá depois de remover outra vez.
+Conferir 'instala de novo ao lado do que é da pessoa' ((Instalar "/MUSICAS=`"$musicas`"") -eq 0)
+Start-Process "$app\Desinstalar.exe" -ArgumentList '/S' -Wait
+foreach ($i in 1..15) { if (Test-Path "$app\arquivos") { Start-Sleep 1 } }
+Start-Sleep 2
+Conferir 'e o arquivo da pessoa continua lá' ((Get-ChildItem $app -Name) -eq 'meu.txt' -and (Get-Content "$app\meu.txt") -eq 'fica')

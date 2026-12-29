@@ -8,4 +8,5 @@ bash "$raiz/comum/montar_pc.sh" "$tmp/pacote"
 versao=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$raiz/windows/codigo/Karaoke.csproj")
 # Só os programas e "arquivos" são do instalador; o que mais houver na pasta não é apagado na remoção.
 (cd "$tmp/pacote" && for f in *; do [ -d "$f" ] && echo "RMDir /r \"\$INSTDIR\\$f\"" || echo "Delete \"\$INSTDIR\\$f\""; done) > "$tmp/lista.nsh"
-makensis -V2 -INPUTCHARSET UTF8 "-DPACOTE=$tmp/pacote" "-DPACOTE_FONTE=$raiz" "-DLISTA=$tmp/lista.nsh" "-DVERSAO=$versao" "-DSAIDA=$saida" "$aqui/karaokasa.nsi"
+(cd "$tmp/pacote" && for f in *; do echo "!insertmacro Ocupa \"$f\""; done) > "$tmp/nomes.nsh"
+makensis -V2 -INPUTCHARSET UTF8 "-DPACOTE=$tmp/pacote" "-DPACOTE_FONTE=$raiz" "-DLISTA=$tmp/lista.nsh" "-DNOMES=$tmp/nomes.nsh" "-DVERSAO=$versao" "-DSAIDA=$saida" "$aqui/karaokasa.nsi"
