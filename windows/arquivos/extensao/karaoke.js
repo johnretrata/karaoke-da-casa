@@ -249,7 +249,7 @@
     const vezes = +sessionStorage.karaokeDeNovo || 0;
     if (vezes >= 2) return false;
     sessionStorage.karaokeDeNovo = vezes + 1;
-    location.reload();
+    setTimeout(() => location.reload(), 1500); // tempo para a extensão nova ficar pronta
     return true;
   }
   const comPrazo = p => Promise.race([p, new Promise((_, falhar) => setTimeout(() => falhar(new Error('sem resposta')), 4000))]);

@@ -80,6 +80,8 @@ class Janela : Form
         string arquivos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "arquivos");
         string dados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KaraokeDaCasa");
         CoreWebView2Environment.SetLoaderDllFolderPath(arquivos);
+        // Logo depois de uma atualização, o navegador da janela anterior pode ainda estar fechando e segurar a pasta.
+        for (int vez = 0; vez < 10 && !PorDeLadoSeQuebrado(dados); vez++) await System.Threading.Tasks.Task.Delay(300);
         // Sem isto a próxima música da fila poderia esperar um clique para começar.
         var opcoes = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required", "pt-BR") { AreBrowserExtensionsEnabled = true };
         await web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, dados, opcoes));
@@ -150,6 +152,27 @@ class Janela : Form
 
         await nucleo.Profile.AddBrowserExtensionAsync(Path.Combine(arquivos, "extensao"));
         nucleo.Navigate(Inicio);
+    }
+
+    // A fila, os tons e o ajuste da letra ficam em um banco do navegador. Se ele perde o arquivo de controle, nada mais é lido
+    // nem gravado, e as músicas não abrem. O navegador não conserta isso; sem a pasta, ele cria outra. A quebrada fica guardada.
+    static bool PorDeLadoSeQuebrado(string dados)
+    {
+        try
+        {
+            string bancos = Path.Combine(dados, "EBWebView", "Default", "Local Extension Settings");
+            if (!Directory.Exists(bancos)) return true;
+            foreach (string banco in Directory.GetDirectories(bancos))
+            {
+                string atual = Path.Combine(banco, "CURRENT");
+                if (!File.Exists(atual)) continue;
+                string controle = File.ReadAllText(atual).Trim();
+                if (controle.StartsWith("MANIFEST-") && File.Exists(Path.Combine(banco, controle))) continue;
+                Directory.Move(banco, Path.Combine(dados, "fila-com-defeito-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")));
+            }
+            return true;
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException) { return false; } // em uso: fica como está
     }
 
     void MostrarWeb()
