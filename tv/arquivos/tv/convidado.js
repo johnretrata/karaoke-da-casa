@@ -35,7 +35,7 @@
       else { mostrarParte('dentro'); desenhar(r.estado); }
       setTimeout(olhar, 2500);
     }, function () {
-      if (++falhas > 2) { mostrarParte('fechada'); id('porque').textContent = 'Não encontrei o karaokê. Confira se este celular está no mesmo Wi-Fi do PC.'; }
+      if (++falhas > 2) { mostrarParte('fechada'); id('porque').textContent = 'Não encontrei o karaokê. Confira se este celular está no mesmo Wi-Fi da tela.'; }
       setTimeout(olhar, 3000);
     });
   }

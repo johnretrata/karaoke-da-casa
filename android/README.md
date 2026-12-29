@@ -1,6 +1,8 @@
 # Karaokasa para Android
 
-App para celular com Android 8 ou mais novo. Abre o YouTube com a tela do karaokê por cima: busca, fila e mudança de tom de -7 a +7. Versão 0.5.0.
+App para celular com Android 8 ou mais novo. Abre o YouTube com a tela do karaokê por cima: busca, fila e mudança de tom de -7 a +7. Versão 0.6.0.
+
+"Convidar com QR code", na aba YouTube, deixa outros celulares do mesmo Wi-Fi colocarem músicas na fila e mandarem emojis para a tela. O próprio app recebe os convidados (`Festa.java`), sem o PC, e só depois de alguém tocar no botão.
 
 O botão "Músicas do PC" abre, pela rede de casa, as músicas que o programa Karaokasa na TV (Windows) oferece. O app procura o PC sozinho, na rede local, e guarda o endereço do ZeroTier para usar fora de casa. Aceita também o endereço digitado.
 
@@ -16,4 +18,4 @@ Com o Java 17 ou mais novo e as ferramentas do Android (plataforma 35): `gradle 
 
 Código próprio: MIT. Terceiros: Signalsmith Stretch (MIT, `assets/stretch.js`) e AndroidX WebKit (Apache 2.0).
 
-Os arquivos `karaoke.js`, `tom.js`, `cdg.js`, `sugestoes.js` e `stretch.js` são os mesmos do programa para Windows, sem alteração. O que é só do Android está em `chrome.js`, `android.js`, `pc.js`, `abre.js` e `fecha.js`.
+Os arquivos `tom.js`, `cdg.js`, `sugestoes.js` e `stretch.js` são os mesmos do programa para Windows, sem alteração; `karaoke.js` só tem a mais o gancho `CONVIDADOS`. `palco.js`, `convidado.html` e `convidado.js` são cópias idênticas dos de `tv/arquivos/tv`. O que é só do Android está em `chrome.js`, `android.js`, `convidados.js`, `pc.js`, `abre.js` e `fecha.js`.

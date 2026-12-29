@@ -82,6 +82,8 @@ public class Tela extends Activity {
     private int busca;
     private int quedas;
     private Atualizacao atualizacao;
+    /** Onde os convidados chegam. Só existe depois de alguém tocar em "Convidar com QR code". */
+    private volatile Festa festa;
     private final ExecutorService recados = Executors.newCachedThreadPool();
 
     @Override
@@ -242,10 +244,10 @@ public class Tela extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(web, roteiro, Collections.singleton("https://www.youtube.com"));
         }
-        // A página do YouTube, em https, não pode falar com o PC. O app leva só os recados dos convidados.
+        // Os convidados chegam ao app, e a página do YouTube não alcança outro endereço: o app leva os recados.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(web, "karaokasaPc", Collections.singleton("https://www.youtube.com"), (v, recado, origem, principal, resposta) -> {
-                if (principal && recado.getData() != null) falarComPc(recado.getData(), resposta);
+            WebViewCompat.addWebMessageListener(web, "karaokasaFesta", Collections.singleton("https://www.youtube.com"), (v, recado, origem, principal, resposta) -> {
+                if (principal && recado.getData() != null) falarComAFesta(recado.getData(), resposta);
             });
         }
         ViewGroup.LayoutParams tudo = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
@@ -254,7 +256,18 @@ public class Tela extends Activity {
         abrir();
     }
 
-    private void falarComPc(String recado, JavaScriptReplyProxy resposta) {
+    /** Começa a receber os convidados neste celular e conta à página o endereço que vai no QR code. */
+    private synchronized String abrirFesta() {
+        try {
+            if (festa == null) festa = new Festa(sala(), getAssets()::open, "https://www.youtube.com");
+            String ip = Procura.meuEndereco();
+            return new JSONObject().put("ip", ip == null ? "" : ip).put("porta", festa.porta()).put("sala", sala()).toString();
+        } catch (IOException | JSONException e) {
+            return null;
+        }
+    }
+
+    private void falarComAFesta(String recado, JavaScriptReplyProxy resposta) {
         int id, espera;
         String caminho, corpo;
         try {
@@ -266,22 +279,10 @@ public class Tela extends Activity {
         } catch (JSONException e) {
             return;
         }
-        List<String> antigos = new ArrayList<>(conhecidos);
-        String usado = pc, sala = sala();
         recados.execute(() -> {
             String texto = null;
-            if (caminho.equals("achar") || caminho.equals("procurar")) {
-                String achado = caminho.equals("achar") ? Procura.primeiro(antigos) : Procura.procurar(antigos);
-                if (achado != null) {
-                    String ligacao = Procura.enviar(achado + "/ligacao", null, 5000);
-                    try {
-                        texto = new JSONObject().put("pc", achado).put("sala", sala).put("ligacao", ligacao).toString();
-                    } catch (JSONException e) { /* fica sem resposta */ }
-                    runOnUiThread(() -> { pc = achado; guardar(achado, new ArrayList<>()); });
-                }
-            } else if (usado != null && caminho.matches("sala/(palco|estado)\\?[\\w=&]*")) {
-                texto = Procura.enviar(usado + "/" + caminho, corpo, espera);
-            }
+            if (caminho.equals("abrir")) texto = abrirFesta();
+            else if (festa != null && caminho.matches("sala/(palco|estado)\\?[\\w=&]*")) texto = Procura.enviar(festa.endereco() + "/" + caminho, corpo, espera);
             String r = texto;
             runOnUiThread(() -> {
                 if (web == null || isFinishing()) return;
@@ -292,7 +293,7 @@ public class Tela extends Activity {
         });
     }
 
-    /** O código da sala vale para as duas abas, para os convidados não lerem o QR code de novo. */
+    /** O código fica guardado, para os convidados não lerem o QR code de novo a cada vez que o app abre. */
     private String sala() {
         String s = getPreferences(MODE_PRIVATE).getString("sala", "");
         if (!s.isEmpty()) return s;
@@ -426,6 +427,7 @@ public class Tela extends Activity {
     protected void onDestroy() {
         atualizacao.fechar();
         recados.shutdownNow();
+        if (festa != null) festa.fechar();
         caixa.removeAllViews();
         if (web != null) web.destroy();
         super.onDestroy();

@@ -1,15 +1,14 @@
-// Convidados na aba do YouTube: o QR code leva os outros celulares à página do PC, e os pedidos chegam aqui.
-// A página do YouTube não pode falar com o PC; quem faz isso é o app, pela porta "karaokasaPc".
+// Convidados na aba do YouTube: o próprio app recebe os outros celulares no Wi-Fi (Festa.java), sem precisar do PC.
+// A página do YouTube não alcança esse endereço; o app leva os recados pela porta "karaokasaFesta".
 const CONVIDADOS = karaoke => {
-  const porta = window.karaokasaPc;
-  if (!porta) return;
+  const porta = window.karaokasaFesta;
   const { el, estado, raiz, avisar } = karaoke, GAVETA = 'karaokasaConvidados', HORAS = 12 * 3600000;
   const guardar = g => localStorage.setItem(GAVETA, JSON.stringify(g));
   let guardado = null, sala = null, endereco = '', numero = 0;
   try { guardado = JSON.parse(localStorage.getItem(GAVETA)); } catch { /* começa sem sala */ }
 
   const esperando = new Map();
-  porta.onmessage = e => {
+  if (porta) porta.onmessage = e => {
     const r = JSON.parse(e.data), pronto = esperando.get(r.id);
     esperando.delete(r.id);
     pronto?.(r.texto);
@@ -48,27 +47,23 @@ const CONVIDADOS = karaoke => {
 
   let achando = false;
   async function convidar() {
-    if (sala?.noAr) { convite.hidden = false; return; }
+    if (!porta) { avisar('Para convidar, atualize o "Android System WebView" na Play Store.', 8000); return; }
     if (achando) return;
     achando = true;
-    avisar('Procurando o Karaokasa na TV no seu PC…', 30000);
-    const certo = await ligar(true);
+    const motivo = await ligar();
     achando = false;
-    if (!certo) { avisar('Para convidar, abra o Karaokasa na TV no PC (versão 1.4.0 ou mais nova), no mesmo Wi-Fi.', 8000); return; }
-    avisar('Pronto!', 800);
+    if (motivo) { avisar(motivo, 8000); return; }
     convite.hidden = false;
   }
-  async function ligar(varrer) {
+  // Devolve o motivo, se não der para convidar.
+  async function ligar() {
     let r;
-    try { r = JSON.parse(await noApp({ caminho: varrer ? 'procurar' : 'achar' })); } catch { return false; }
-    if (!r?.pc) return false;
-    let casa;
-    try { casa = JSON.parse(r.ligacao).casa; } catch { /* programa antigo */ }
-    if (casa === undefined) return false; // esta versão do PC ainda não recebe convidados
-    const porto = new URL(r.pc).port;
-    endereco = 'http://' + (casa || new URL(r.pc).hostname) + (porto ? ':' + porto : '') + '/c?' + r.sala;
-    if (!Palco.desenharQr(folha, endereco)) return false;
-    onde.textContent = 'Aponte a câmera, no mesmo Wi-Fi do PC, ou abra ' + endereco.slice(7);
+    try { r = JSON.parse(await noApp({ caminho: 'abrir' })); } catch { /* conta como falha */ }
+    if (!r) return 'Não consegui receber convidados neste celular. Feche e abra o app.';
+    if (!r.ip) return 'Para convidar, ligue o Wi-Fi deste celular.';
+    endereco = 'http://' + r.ip + ':' + r.porta + '/c?' + r.sala;
+    if (!Palco.desenharQr(folha, endereco)) return 'Não consegui desenhar o QR code.';
+    onde.textContent = 'Aponte a câmera, no mesmo Wi-Fi deste celular, ou abra ' + endereco.slice(7);
     if (guardado?.codigo !== r.sala) guardado = { codigo: r.sala };
     guardado.hora = Date.now();
     guardar(guardado);
@@ -76,13 +71,12 @@ const CONVIDADOS = karaoke => {
       sala = Palco.sala(guardado, enviar, receber, guardar);
       contar();
     }
-    return true;
+    return '';
   }
   function receber(e) {
     if (e.o === 'emoji') Palco.reagir(reacoes, e.e, e.nome);
     else if (e.o === 'tirar') karaoke.tirar(m => m.pedido === e.id && m.g === e.g);
     else if (e.o === 'pedir') {
-      if (!e.yt) { avisar((e.nome || 'Um convidado') + ' pediu uma música do PC. Ela toca só na aba Músicas do PC.', 5000); return; }
       karaoke.pedir({ id: e.yt, titulo: e.titulo, por: e.nome, pedido: e.n, g: e.g });
       avisar((e.nome || 'Um convidado') + ' pediu: ' + e.titulo, 4000);
     }
@@ -93,6 +87,6 @@ const CONVIDADOS = karaoke => {
       fila: fila.slice(0, 30).map(m => ({ id: m.pedido || 0, titulo: m.titulo, por: m.por || '' })) });
   }
   // Quem já convidou nesta festa continua ligado quando a página troca de música.
-  if (guardado && Date.now() - guardado.hora < HORAS) ligar(false);
+  if (porta && guardado && Date.now() - guardado.hora < HORAS) ligar();
   return contar;
 };

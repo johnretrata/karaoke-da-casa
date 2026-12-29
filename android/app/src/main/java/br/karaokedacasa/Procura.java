@@ -58,7 +58,7 @@ final class Procura {
     }
 
     /** Testa todos os conhecidos ao mesmo tempo, mas vale a ordem da lista: em casa, o Wi-Fi ganha do ZeroTier. */
-    static String primeiro(List<String> conhecidos) {
+    private static String primeiro(List<String> conhecidos) {
         if (conhecidos.isEmpty()) return null;
         ExecutorService turma = Executors.newFixedThreadPool(conhecidos.size());
         try {
@@ -154,8 +154,24 @@ final class Procura {
         }
     }
 
-    /** Começo dos endereços da rede de casa, como "192.168.0.". A internet da operadora não entra. */
+    /** O endereço deste celular no Wi-Fi, ou no roteador de internet que ele mesmo abriu. Null se não estiver em nenhum. */
+    static String meuEndereco() {
+        List<String> r = enderecos();
+        return r.isEmpty() ? null : r.get(0);
+    }
+
+    /** Começo dos endereços da rede de casa, como "192.168.0.". */
     private static List<String> redes() {
+        List<String> r = new ArrayList<>();
+        for (String ip : enderecos()) {
+            String rede = ip.substring(0, ip.lastIndexOf('.') + 1);
+            if (!r.contains(rede)) r.add(rede);
+        }
+        return r;
+    }
+
+    /** Endereços deste celular nas redes de casa, o do Wi-Fi primeiro. A internet da operadora não entra. */
+    private static List<String> enderecos() {
         List<String> r = new ArrayList<>();
         try {
             for (NetworkInterface i : Collections.list(NetworkInterface.getNetworkInterfaces())) {
@@ -163,8 +179,7 @@ final class Procura {
                 for (InetAddress a : Collections.list(i.getInetAddresses())) {
                     String ip = a.getHostAddress();
                     if (!(a instanceof Inet4Address) || limpar(ip) == null) continue;
-                    String rede = ip.substring(0, ip.lastIndexOf('.') + 1);
-                    if (!r.contains(rede)) r.add(rede);
+                    if (i.getName().startsWith("wlan")) r.add(0, ip); else r.add(ip);
                 }
             }
         } catch (SocketException e) { /* sem rede: não há onde procurar */ }
