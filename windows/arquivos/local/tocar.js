@@ -20,7 +20,7 @@ tocarKar();
 
 function mostrarLetra(blocos, video, tela) {
   if (!blocos.length) return;
-  const inicio = b => b[0][0].t, fim = b => b.at(-1).at(-1).t;
+  const inicio = b => b[0][0].t, fim = b => { const s = b.at(-1).at(-1); return s.t + s.d; };
   const limpa = t => t.replace(/_/g, ' '); // alguns arquivos usam _ para juntar vogais
   const tamanho = l => l.reduce((n, s) => n + s.s.length, 0);
   let mostrado = -1, silabas = [], espera;
@@ -34,7 +34,7 @@ function mostrarLetra(blocos, video, tela) {
       for (const s of l) {
         const e = document.createElement('span');
         e.textContent = limpa(s.s);
-        silabas.push([s.t, e]);
+        silabas.push({ t: s.t, d: s.d, e, cheia: 0 });
         p.append(e);
       }
       return p;
@@ -61,7 +61,14 @@ function mostrarLetra(blocos, video, tela) {
       i++;
     }
     if (i !== mostrado) desenhar(i);
-    for (const [quando, e] of silabas) e.classList.toggle('cantada', t >= quando);
+    // A cor enche cada sílaba aos poucos, da esquerda para a direita.
+    for (const s of silabas) {
+      const cheia = t < s.t ? 0 : t >= s.t + s.d ? 1 : (t - s.t) / s.d;
+      if (cheia === s.cheia) continue;
+      s.cheia = cheia;
+      s.e.className = !cheia ? '' : cheia === 1 ? 'cantada' : 'cantando';
+      s.e.style.setProperty('--cheia', cheia * 100 + '%');
+    }
     const falta = inicio(blocos[i]) - t, antes = i ? fim(blocos[i - 1]) : -9;
     espera.textContent = falta > 0 && inicio(blocos[i]) - antes > 5 ? '●'.repeat(Math.min(3, Math.ceil(falta))) : '';
     requestAnimationFrame(quadro);

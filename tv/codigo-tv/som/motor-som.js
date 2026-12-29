@@ -50,6 +50,8 @@ onmessage = async ({ data: { musica, instrumentos, palavras: lista, tom, leve } 
     await synth.ready;
     synth.setSystemParameter('keyShift', tom); // transpõe as notas, menos a bateria
     const seq = new SpessaSynthSequencer(synth);
+    // Sem isto ele pula o silêncio do começo, e o som sai adiantado em relação à letra.
+    seq.skipToFirstNoteOn = false;
     seq.loadNewSongList([midi]);
     seq.play();
     const total = Math.ceil(taxa * (midi.duration + 1.5) / BLOCO) * BLOCO;

@@ -7,9 +7,9 @@
   // tocando: { m, titulo, tom, letra }; tom é o que se ouve, querido é o que foi pedido.
   var tocando = null, querido = 0, fila = [], naLista = true, preparo = 0, carregando = null;
   // A palavra acende antes do som: é o tempo que ficou melhor cantando em uma TV de verdade.
-  var avanco = 1.1, tons = {};
+  var avanco = 0, tons = {};
   try {
-    var a = parseFloat(localStorage.getItem('avanco'));
+    var a = parseFloat(localStorage.getItem('adianto'));
     if (a >= -1 && a <= 2) avanco = a;
     tons = JSON.parse(localStorage.getItem('tons')) || {};
   } catch (e) { /* TV que não guarda nada: usa o padrão */ }
@@ -194,7 +194,7 @@
   /* ---------- letra ---------- */
   var mostrado = -1, silabas = [], espera = null, congelado = null, seguindo = true, quadros = 0;
   function comeco(b) { return b[0][0].t; }
-  function fim(b) { var l = b[b.length - 1]; return l[l.length - 1].t; }
+  function fim(b) { var l = b[b.length - 1]; var s = l[l.length - 1]; return s.t + (s.d || 0); }
   function limpa(t) { return t.replace(/_/g, ' '); } // alguns arquivos usam _ para juntar vogais
   function tamanho(linha) { return linha.reduce(function (n, s) { return n + s.s.length; }, 0); }
   function desenharBloco(blocos, i) {
@@ -209,7 +209,7 @@
       linha.forEach(function (s) {
         var e = document.createElement('span');
         e.textContent = limpa(s.s);
-        silabas.push({ t: s.t, e: e, feita: false });
+        silabas.push({ t: s.t, d: s.d || 0, e: e, cheia: 0 });
         p.appendChild(e);
       });
       maior = Math.max(maior, tamanho(linha));
@@ -238,8 +238,12 @@
     while (i + 1 < blocos.length && t >= Math.max(fim(blocos[i]) + 0.05, Math.min(fim(blocos[i]) + 1, (fim(blocos[i]) + comeco(blocos[i + 1])) / 2))) i++;
     if (i !== mostrado) { mostrado = i; desenharBloco(blocos, i); }
     silabas.forEach(function (s) {
-      var feita = t >= s.t;
-      if (feita !== s.feita) { s.feita = feita; s.e.className = feita ? 'cantada' : ''; }
+      // A cor enche cada sílaba aos poucos, da esquerda para a direita.
+      var cheia = t < s.t ? 0 : t >= s.t + s.d ? 1 : (t - s.t) / s.d;
+      if (cheia === s.cheia) return;
+      s.cheia = cheia;
+      s.e.className = !cheia ? '' : cheia === 1 ? 'cantada' : 'cantando';
+      s.e.style.setProperty('--cheia', cheia * 100 + '%');
     });
     var falta = comeco(blocos[i]) - t, antes = i ? fim(blocos[i - 1]) : -9;
     var pontos = falta > 0 && comeco(blocos[i]) - antes > 5 ? '●●●'.slice(0, Math.ceil(falta)) : '';
@@ -257,7 +261,7 @@
   }
   function mudarAvanco(d) {
     avanco = Math.max(-1, Math.min(2, Math.round((avanco + d) * 10) / 10));
-    guardar('avanco', avanco);
+    guardar('adianto', avanco);
     desenhar();
   }
 
@@ -403,6 +407,7 @@
     if (abrirAjuste) id('cedo').focus();
   };
   id('fecharAjuste').onclick = function () { id('ajuste').className = 'oculto'; id('ajustar').focus(); };
+  id('testeYoutube').onclick = function () { location.href = '/tv/teste-youtube.html'; }; // página de teste, provisória
   id('cedo').onclick = function () { mudarAvanco(0.1); };
   id('tarde').onclick = function () { mudarAvanco(-0.1); };
   Object.keys(QUALIDADES).forEach(function (q) {

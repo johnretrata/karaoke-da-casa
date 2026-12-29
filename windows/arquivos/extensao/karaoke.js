@@ -15,7 +15,7 @@
     ? LOCAL + '?v=' + encodeURIComponent(musica.id)
     : 'https://www.youtube.com/watch?v=' + encodeURIComponent(musica.id) + '&t=0s' + MARCA;
   const naPasta = caminho => PASTA + caminho.split('/').map(encodeURIComponent).join('/');
-  const estado = { fila: [], atual: null, tons: {}, avanco: 1.1 };
+  const estado = { fila: [], atual: null, tons: {}, adianto: 0 };
   const tom = new MudaTom();
   let semitons = 0, naTelaInicial = !idDaPagina, video = null, emAnuncio = false, acabou = false, saindo = false;
 
@@ -257,15 +257,15 @@
   // Se o que estava guardado ainda não foi lido, junta antes de gravar: senão a fila e os tons antigos se perderiam.
   async function juntarGuardado() {
     if (lido) return;
-    const g = await comPrazo(chrome.storage.local.get(['fila', 'tons', 'avanco']));
+    const g = await comPrazo(chrome.storage.local.get(['fila', 'tons', 'adianto']));
     if (lido) return;
     estado.fila = [...(g.fila || []), ...estado.fila];
     estado.tons = { ...g.tons, ...estado.tons };
-    if (estado.avanco === 1.1) estado.avanco = g.avanco ?? 1.1;
+    if (!estado.adianto) estado.adianto = g.adianto ?? 0;
     lido = true;
   }
   async function guardar() {
-    try { await juntarGuardado(); await comPrazo(chrome.storage.local.set({ fila: estado.fila, atual: estado.atual, tons: estado.tons, avanco: estado.avanco })); }
+    try { await juntarGuardado(); await comPrazo(chrome.storage.local.set({ fila: estado.fila, atual: estado.atual, tons: estado.tons, adianto: estado.adianto })); }
     catch (e) {
       console.error('Karaokê: não consegui guardar a fila', e);
       if (abrirDeNovo()) await new Promise(() => {});
@@ -273,7 +273,7 @@
   }
   async function lembrar() {
     try {
-      const g = await comPrazo(chrome.storage.local.get(['fila', 'atual', 'tons', 'avanco']));
+      const g = await comPrazo(chrome.storage.local.get(['fila', 'atual', 'tons', 'adianto']));
       sessionStorage.removeItem('karaokeDeNovo');
       if (lido) { delete g.fila; delete g.tons; } // já foram juntados por quem gravou antes
       lido = true;
@@ -330,7 +330,7 @@
 
   /* ---------- tempo da letra (KAR) ---------- */
   function mudarAvanco(d) {
-    estado.avanco = Math.max(-1, Math.min(2, Math.round((estado.avanco + d) * 10) / 10));
+    estado.adianto = Math.max(-1, Math.min(2, Math.round((estado.adianto + d) * 10) / 10));
     guardar(); desenhar(); acordarBarra();
   }
 
@@ -364,7 +364,7 @@
     btMais.disabled = semitons >= TOM_MAX;
     btLetra.hidden = estado.atual?.tipo !== 'kar' || !naPaginaLocal;
     if (btLetra.hidden || naTelaInicial) ajuste.hidden = true;
-    const s = estado.avanco, letra = document.querySelector('#karaoke-letra');
+    const s = estado.adianto, letra = document.querySelector('#karaoke-letra');
     quanto.textContent = !s ? 'Letra junto com o som' : 'Letra ' + Math.abs(s).toFixed(1).replace('.', ',') + ' s ' + (s > 0 ? 'antes' : 'depois') + ' do som';
     if (letra) letra.dataset.avanco = s;
     btPausa.textContent = video?.paused ? 'Continuar' : 'Pausar';
@@ -418,12 +418,13 @@
   // Com milhares de músicas, a lista cresce aos poucos.
   function listar(resto) {
     const abrir = botao('Abrir a pasta', 'Onde ficam as suas músicas', () => pedir('abrirPasta'));
+    const mudar = botao('Mudar pasta de músicas', 'Usar outra pasta do computador', () => pedir('mudarPasta'));
     const mais = botao('Mostrar mais', '', () => {
       mais.before(...resto.splice(0, 300).map(cartaoDaPasta));
       mais.hidden = !resto.length;
       mais.querySelector('small').textContent = 'Faltam ' + resto.length + '. Para achar logo, digite o nome acima';
     });
-    cartoes.replaceChildren(abrir, mais);
+    cartoes.replaceChildren(abrir, mudar, mais);
     mais.click();
   }
   function mostrarGrupo(g) {

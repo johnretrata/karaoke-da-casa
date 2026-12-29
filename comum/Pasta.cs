@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
-// Onde ficam as músicas: na REPO DE MUSICAS ao lado do programa ou na pasta escrita em pasta-de-musicas.txt, que o instalador grava.
+// Onde ficam as músicas: na REPO DE MUSICAS ao lado do programa ou na pasta escrita em pasta-de-musicas.txt, que o instalador e o botão "Mudar pasta de músicas" gravam.
 static class Pasta
 {
     // Pode devolver uma pasta que não existe agora (pendrive ou rede fora): o programa abre assim mesmo, só sem as músicas dela.
@@ -23,8 +23,36 @@ static class Pasta
         return pasta;
     }
 
+    // Pergunta a pasta nova e guarda a escolha. Devolve null se a pessoa desistir.
+    public static string Escolher(Form dono, string atual)
+    {
+        string aqui = AppDomain.CurrentDomain.BaseDirectory, padrao = Path.Combine(aqui, "REPO DE MUSICAS"), escolha = Path.Combine(aqui, "pasta-de-musicas.txt");
+        using (var janela = new FolderBrowserDialog { Description = "Escolha a pasta onde ficam as suas músicas. Nada nela é mudado nem apagado.", SelectedPath = atual, ShowNewFolderButton = true })
+            while (janela.ShowDialog(dono) == DialogResult.OK)
+            {
+                string pasta = janela.SelectedPath.TrimEnd('\\');
+                if (pasta.Length == 0) continue;
+                if (Ampla(pasta))
+                {
+                    MessageBox.Show(dono, "Esta pasta tem mais do que músicas. Escolha uma pasta só para elas.\n\n" + pasta, dono.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    continue;
+                }
+                try
+                {
+                    if (string.Equals(pasta, padrao, StringComparison.OrdinalIgnoreCase)) File.Delete(escolha); else File.WriteAllText(escolha, pasta, Encoding.UTF8);
+                    return pasta;
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    MessageBox.Show(dono, "Não consegui guardar a escolha.\n\n" + e.Message, dono.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return null;
+                }
+            }
+        return null;
+    }
+
     static void Avisar(Form dono, string frase, string pasta) =>
-        MessageBox.Show(dono, frase + "\n\n" + pasta + "\n\nPara trocar a pasta, abra o instalador do Karaokasa outra vez.", dono.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(dono, frase + "\n\n" + pasta + "\n\nPara trocar a pasta, use o botão \"Mudar pasta de músicas\", em Minhas músicas, no Karaokasa do PC.", dono.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
     // As páginas abertas no programa conseguem ler a pasta de músicas, então ela não pode ser um disco inteiro nem conter pastas pessoais ou do Windows.
     static bool Ampla(string pasta)

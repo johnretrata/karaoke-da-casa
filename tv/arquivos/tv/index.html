@@ -42,6 +42,8 @@
     align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.3; }
   #letra p { white-space: pre-wrap; }
   #letra .cantada { color: #ffd91a; }
+  #letra .cantando { background: linear-gradient(90deg, #ffd91a var(--cheia), #fff var(--cheia)); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; }
   #letra .depois { color: #93a3ee; font-size: .72em; }
   #letra .depois:first-of-type { margin-top: .7em; }
   #letra .espera { height: 1.2em; line-height: 1.2em; font-size: .5em; letter-spacing: .4em; color: #ffd91a; }
@@ -130,7 +132,7 @@
       <div id="qualidades" class="botoes"></div>
       <p id="explica"></p>
     </div>
-    <div class="botoes"><button id="fecharAjuste">Pronto</button></div>
+    <div class="botoes"><button id="testeYoutube">Teste do YouTube</button><button id="fecharAjuste">Pronto</button></div>
   </div>
   <div id="barra">
     <button id="menos" class="amarelo" aria-label="Tom mais grave">−</button>

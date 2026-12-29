@@ -42,6 +42,8 @@ onmessage = async ({ data: { musica, instrumentos, palavras } }) => {
     synth.soundBankManager.addSoundBank(SoundBankLoader.fromArrayBuffer(banco), 'instrumentos');
     await synth.ready;
     const seq = new SpessaSynthSequencer(synth);
+    // Sem isto ele pula o silêncio do começo, e o som sai adiantado em relação à letra.
+    seq.skipToFirstNoteOn = false;
     seq.loadNewSongList([midi]);
     seq.play();
     const total = Math.ceil(TAXA * (midi.duration + 1.5) / BLOCO) * BLOCO;

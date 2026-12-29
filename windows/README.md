@@ -23,11 +23,11 @@ Digite a música e clique na versão que quiser. O que você escolher durante um
 
 O tom escolhido fica guardado para cada música.
 
-Nas músicas KAR, **Ajustar letra** faz a palavra acender mais cedo ou mais tarde. O padrão é 1,1 segundo antes do som, e a sua escolha fica guardada.
+Nas músicas KAR, **Ajustar letra** faz a palavra acender mais cedo ou mais tarde. O normal é junto com o som, e a sua escolha fica guardada.
 
 ## Suas músicas
 
-Quem usou o instalador escolheu lá a pasta das músicas; para trocar, abra o instalador outra vez. Sem ele, coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode usar subpastas. Elas aparecem em **Minhas músicas** e na mesma busca do YouTube.
+Para usar outra pasta, abra **Minhas músicas** e clique em **Mudar pasta de músicas**; a escolha vale também para o Karaokasa na TV, quando ele for aberto de novo. Se nenhuma foi escolhida, coloque os arquivos na pasta `REPO DE MUSICAS`, ao lado de `Karaoke.exe`. Pode usar subpastas. Elas aparecem em **Minhas músicas** e na mesma busca do YouTube.
 
 | Arquivo | O que acontece |
 |---|---|

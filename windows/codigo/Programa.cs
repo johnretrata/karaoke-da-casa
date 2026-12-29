@@ -138,6 +138,17 @@ class Janela : Form
             {
                 case "\"telaCheia\"": AlternarTelaCheia(); break;
                 case "\"abrirPasta\"": if (Directory.Exists(pasta)) Process.Start("explorer.exe", "\"" + pasta + "\""); break;
+                case "\"mudarPasta\"":
+                    // Fora do evento do navegador: uma janela aberta dentro dele pode travar a página.
+                    BeginInvoke((Action)(() =>
+                    {
+                        string nova = Pasta.Escolher(this, pasta);
+                        if (nova == null) return;
+                        pasta = nova;
+                        nucleo.SetVirtualHostNameToFolderMapping("musicas-do-karaoke.example", pasta, CoreWebView2HostResourceAccessKind.Allow);
+                        nucleo.Navigate(Inicio);
+                    }));
+                    break;
                 case "\"musicas\"":
                     string lista = await System.Threading.Tasks.Task.Run(() => ListarMusicas(pasta, estilos));
                     nucleo.PostWebMessageAsJson(lista);

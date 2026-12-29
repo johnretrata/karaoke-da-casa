@@ -91,6 +91,17 @@ function cortar(silabas) {
   return linhas;
 }
 
+// Quanto tempo a cor leva para encher cada sílaba (d): até a seguinte. No fim da linha ela enche antes, para dar tempo de ler a próxima.
+function medir(blocos) {
+  const linhas = blocos.flat();
+  linhas.forEach((linha, i) => linha.forEach((s, k) => {
+    const ultima = k === linha.length - 1, proxima = ultima ? linhas[i + 1]?.[0] : linha[k + 1];
+    const falta = proxima ? Math.max(0, proxima.t - s.t) : 9;
+    s.d = Math.round(1000 * (ultima ? Math.min(0.8, falta * 0.8) : Math.min(2, falta))) / 1000;
+  }));
+  return blocos;
+}
+
 export function lerLetra(midi, linguas) {
   // Cada estrofe vira um bloco para juntar as sílabas; só depois se sabe onde acabam as palavras.
   const estrofes = [];
@@ -109,5 +120,5 @@ export function lerLetra(midi, linguas) {
     }
     if (bloco.length) blocos.push(bloco);
   }
-  return blocos;
+  return medir(blocos);
 }
