@@ -1,12 +1,12 @@
-jHX9hl3YT8jZkXUT2LflAhymAx0EuBgDKGMvvZ+GV7nTdBJPKpVOKJulgGNjEBpFEhc3WkotYX2AijUh8HMwax6ys7lCnKB9l1PlEJrKOvYoNx8Sf+DQhAr+btxKxibVFbRru/U4a+Xmz86+Gb71CH6sDSN9CeY0ySkh/56a/urO7OAnX4cOcgP5bC14sqRAsamGFqzDWB05qQap4nda2BR2C75kfAqZr+jBqcpO3qeIF355LK90k79ssbtumn092J6JM0RUhnidEVRs6T9Zvn7phImqyPn13+q4moWXwBHNRHbG3RyfP1trGOy63TVlSETIWST4ii4NPPM/ImLttDA44G2wJaLEpfuy6tYkMopXuNIPJm3uJk0KZLgqn4CfCuyFztjynULZ37pa26yJ6iVo/IBsZMSfTeyptiWg0TevTnUg7txy6KwYxoFaS45gWgkOl3ebyzTeTDbH4o8z3ykB4ZlC8P+FoPH70JSveJQbDu2nB/pi2/7EYCcmqWDN
+PuV2kraJvP45/h/knXCwVs0DAhl3hopwcR9h0dDHKe+uWrC0nAkoxwiMcaTNO1Cm2FlbNhCjsi6sn670UPMtPwdy3XcXcH2OY0d0B7q8L+uOUd7nqXS7HUjb03OJ12cPrZPaAiyOlazNvDpNbukTDnMzQoyr3ec8mfSoJX9yhiTz4gxGPKZ+6V8pzU6OF5NUnuVQ0HfFt1C/PjP5XXgeCAq3UikCkswR4h9QuRtC6Zm6oo0XBwXaSSdmV7HK9VCqDj8A8mE9frGwfPd6LGcu3NEyF9eUzm05diqStP2w2Fih4GIhC4uT/WYuooTnDiX1cCba6oLmn0P2QdD7h5x5xZO5febqydSS4VifO0H8eyHeGObTlP+vSwzhEP3DPsrnxui0RcjQX76yy67StqVjOQE+GTajzW2H7A6Zw0TsR7jJo4+Lr89KEfWSitMY9uiyOpcNhuc2FRnMvp1noMytwK3YFBqi+3xZ5yBXitoWnhvwLf3ikDRAvDWaQfec3kcd
 {
- "pacote": 6,
- "versao": "Karaokasa 1.5.5 e TV 1.2.6",
- "novidades": "A letra agora anda junto com o som em todas as músicas. A cor enche aos poucos, da esquerda para a direita. Há um botão para mudar a pasta de músicas, em Minhas músicas, e uma logo nova.",
+ "pacote": 7,
+ "versao": "Karaokasa 1.5.6 e TV 1.2.7",
+ "novidades": "Abas YouTube e Músicas do PC no alto da tela, cada uma com a sua busca. A tecla de espaço volta a funcionar na busca.",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "12d0114240fbcc494fc663e45c653b125a04a66ea9f9d0f2a3ecc426c8aad4b7",
+   "sha256": "753b36b2ed5ac2c85e0ce3b61aa7c1cca0914e0b1e0c092f08356ad32e44f272",
    "tamanho": 86528
   },
   {
@@ -16,7 +16,7 @@ jHX9hl3YT8jZkXUT2LflAhymAx0EuBgDKGMvvZ+GV7nTdBJPKpVOKJulgGNjEBpFEhc3WkotYX2AijUh
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "9352a85e7971a378d30188d108ebad33e411afdaeda33a6008e77df8eefb696a",
+   "sha256": "0ecc5c34c8ff7033658346f70fdf9c0fcd99220153e0fc2d10f10ef6822fafda",
    "tamanho": 107520
   },
   {
@@ -41,8 +41,8 @@ jHX9hl3YT8jZkXUT2LflAhymAx0EuBgDKGMvvZ+GV7nTdBJPKpVOKJulgGNjEBpFEhc3WkotYX2AijUh
   },
   {
    "nome": "README.md",
-   "sha256": "41bb403afc26ce79e9e34e1e53e5b0810328724918ec123f4f594c48bd6c683d",
-   "tamanho": 4309
+   "sha256": "c31217d955c675a10e0c3348ce827b78d401ff3ffa46af4b7473a5b6a98ab5bb",
+   "tamanho": 4311
   },
   {
    "nome": "arquivos/Microsoft.Web.WebView2.Core.dll",
@@ -86,12 +86,12 @@ jHX9hl3YT8jZkXUT2LflAhymAx0EuBgDKGMvvZ+GV7nTdBJPKpVOKJulgGNjEBpFEhc3WkotYX2AijUh
   },
   {
    "nome": "arquivos/extensao/karaoke.js",
-   "sha256": "272d8f441c5f9ebceaedb94c2daae386c35eddeb2a7d6a8c477287465fb387c7",
-   "tamanho": 36854
+   "sha256": "e35594a084f64529bf7d9801ba341afb79087e65e38ad41278de5120bc1a5c49",
+   "tamanho": 39374
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "8d260f042d438c26a8e79bb9d9885724ddae233836aef13ff57180107e5b830a",
+   "sha256": "6533bec73bfb5a547670426321b7dd29f174579f6093cad31f32457a5529321f",
    "tamanho": 965
   },
   {
