@@ -1,9 +1,9 @@
 {
   "android": {
-    "codigo": 10,
-    "versao": "0.7.0",
-    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaokasa-0.7.0.apk",
-    "sha256": "6745b47914b9894eef2389d8fcae299f4efb03f0bbaffb6bad4b942038622210",
-    "novidades": "Escolha a próxima música sem tirar o vídeo da tela."
+    "codigo": 11,
+    "versao": "0.8.0",
+    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaokasa-0.8.0.apk",
+    "sha256": "77a667b6f22e6e8362da01c6008c95e22905cdd52e8f133efe1684d6d359a718",
+    "novidades": "Convidados podem entrar na festa pelo app, com o botão Abrir no app Karaokasa."
   }
 }

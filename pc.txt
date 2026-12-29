@@ -1,12 +1,12 @@
-USl7dIL35yHq3KyksgN+ePQ+GCs6yu9InGVg/JwDGc/mnFxfeKoLqzaXmW4t+98pvTkqjgYHb/NYxVxKdaht1mPFEwNJjhYgG8qJdZg61QmHWIsI8sZ4VtCofwhMBBVhn7YIYDTshGLzW/sK/1Nr0aZALe1FBfS/Rp7a61PRQuOKCQpA6ZTIG8uKtcZoAM7sKaVMGCSOeZzbh2f0mh07NBoiqdok/MEyTgxOwwRd8rBIjfXtvc9x3eWNM69F8Xlww/uC1UokaQqVYdiocG7mc13AXq72ZtitfwUaHFwio/Gd+jLnlDJ4pxdi6eptSart9mMU6JL2SNHtVvQb1EdCgS4xS1mpufMQVMFaj/J83bmruwmkCbQFUvhOo0j5egpL0AV1K/sjEzzsVP9TTCi+AtGpQNlToF/szIUSgsJLxVHruxsuB9Gz97b0IKtDpt3z7fL5HeJMfle24v/St1rzn4zk/jxjHVcp4C/mC48aWMXS+K5o4WlNlz3M6zL8IBaK
+n/N4cyWeqWfIum/hz7HRVxifOC8RGKiNkBZW0CWAFXiu9KlyH6+/D1sRYHWq/8lP63VlzQCch99O3xL45BD0kQ4JPGJs9lyMLzivVxLBLmDN2bwrWx1ZTCYdvFjDAMwC4SK+XPW50VOAHOKLdHR5qMLxOWqKvexVyyp7gEMRPf6lNEXlEtI5odXu63Aa0uyD94ta9VkaborbZuZblJRYpArxuMqqdUkpEJ9I58ntcpJQnmTKdYaiPclDoZVehllEcRi1QFC6rVuPrBCwLwobinF/1yFKa/KIxpObuF7dXO4opUPrVGFA5w+3YpIlDylYSBGSA3YaKyXcjJr/yN5YQvGlQT5ZBpRR7Dyd/mw47/uuzDhzCCB8pjtU4DX+nhXmcKQEbZsCgFCStX3AHeq5QtvgldGJuJ7SZri99Xdt54m4wk5y53uU/Ids0/+fIVpK+hB9zWdMKY1AlmgFzl9gD2wFsyFhVMa2L/bhKeCGvxHlYDpNbDTpedAkAdC1olpO
 {
- "pacote": 11,
- "versao": "Karaokasa 1.5.10 e TV 1.4.0",
- "novidades": "Convide pelo QR code: os celulares colocam músicas na fila e mandam reações para a tela.",
+ "pacote": 12,
+ "versao": "Karaokasa 1.5.11 e TV 1.4.1",
+ "novidades": "A página do QR code ganhou o botão Abrir no app Karaokasa, para celulares Android.",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "bfe57d498eca65f73dceaad5012d3f101f528c820ae016a13e8a33e4092e7885",
+   "sha256": "e32ed394b0ed9f2e057538f3e74d4ea9f671bb9456fdf2b65b4fb4c4d353de27",
    "tamanho": 86528
   },
   {
@@ -16,7 +16,7 @@ USl7dIL35yHq3KyksgN+ePQ+GCs6yu9InGVg/JwDGc/mnFxfeKoLqzaXmW4t+98pvTkqjgYHb/NYxVxK
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "de7559e23b7195b3da63e68af47b9e66649ce2fe62ff28a7489d4feaefd3b750",
+   "sha256": "b245680cca24c07b29db0a4147686698dda73600c65a2efeab81c8b5830695e5",
    "tamanho": 122368
   },
   {
@@ -91,7 +91,7 @@ USl7dIL35yHq3KyksgN+ePQ+GCs6yu9InGVg/JwDGc/mnFxfeKoLqzaXmW4t+98pvTkqjgYHb/NYxVxK
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "c44f21098cc30fa9bedf813256b4f593285ce23c0cc26fa88966ea006969ee5b",
+   "sha256": "70cd1e9bdbe73bdcf43f7ff3239ce21f8dffe61ae69a9075af03992cdc3b0667",
    "tamanho": 966
   },
   {
@@ -136,13 +136,13 @@ USl7dIL35yHq3KyksgN+ePQ+GCs6yu9InGVg/JwDGc/mnFxfeKoLqzaXmW4t+98pvTkqjgYHb/NYxVxK
   },
   {
    "nome": "arquivos/tv/convidado.html",
-   "sha256": "273974430682927b155a0973923e9f81f0133e8810386d42b4cd03b5984ddb6b",
-   "tamanho": 4740
+   "sha256": "4f57d5aba86a3acaf9078695521a4f10b5fdefebb5c1438cc062c3f95b2f0af4",
+   "tamanho": 4964
   },
   {
    "nome": "arquivos/tv/convidado.js",
-   "sha256": "f0e289cca992cbb0558195ac8e9883221eca0e466351674526660b107666c5b2",
-   "tamanho": 9320
+   "sha256": "cc4e8160332a07fe1ed6cebdd46533f1395e9fd81140f56b0789aa2d0fe2f3ab",
+   "tamanho": 9969
   },
   {
    "nome": "arquivos/tv/estilos.txt",
