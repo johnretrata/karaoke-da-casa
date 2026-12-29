@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar o Karaokasa</title>
+<meta name="description" content="Karaokê para cantar em casa, com mudança de tom. Para Windows e Android.">
+<meta property="og:title" content="Karaokasa">
+<meta property="og:description" content="Karaokê para cantar em casa, com mudança de tom. Para Windows e Android.">
+<meta property="og:image" content="https://johnretrata.github.io/karaoke-da-casa/icone.png">
+<link rel="icon" href="icone.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 32px 20px; background: #071666; color: #fff; font: 18px/1.5 "Segoe UI", Roboto, system-ui, sans-serif; }
+  main { max-width: 720px; }
+  img { display: block; width: 88px; border-radius: 20px; outline: 2px solid #1a34b8; }
+  h1 { margin: 16px 0 0; font-size: clamp(40px, 9vw, 60px); line-height: 1.1; }
+  p { margin: 8px 0 0; color: #b9c5ff; }
+  .opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px; margin-top: 32px; }
+  a.baixar { display: block; padding: 18px 22px; border-radius: 14px; background: #ffd91a; color: #0b1440; font-size: 21px; font-weight: 700; text-decoration: none; text-align: center; }
+  a.baixar:hover { background: #ffe45c; }
+  a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .opcoes p { font-size: 16px; }
+  b { color: #fff; }
+  footer { margin-top: 36px; font-size: 15px; } footer a { color: #b9c5ff; }
+</style>
+<main>
+  <img src="icone.png" alt="">
+  <h1>Karaokasa</h1>
+  <p>Karaokê para cantar em casa, com busca, fila e mudança de tom.</p>
+  <div class="opcoes">
+    <section>
+      <a class="baixar" href="https://github.com/johnretrata/karaoke-da-casa/raw/versoes/Instalar-Karaokasa.exe">Baixar para Windows</a>
+      <p>Windows 10 ou 11. Abra o arquivo baixado e siga os passos.</p>
+      <p>Se aparecer uma tela azul do Windows, clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. Ela aparece porque o instalador não tem assinatura digital.</p>
+    </section>
+    <section>
+      <a class="baixar" href="https://github.com/johnretrata/karaoke-da-casa/raw/versoes/Karaokasa.apk">Baixar para Android</a>
+      <p>Android 8 ou mais novo. Abra o arquivo baixado e toque em <b>Instalar</b>.</p>
+      <p>Se o celular pedir, permita instalar apps desta fonte.</p>
+    </section>
+  </div>
+  <footer><a href="https://github.com/johnretrata/karaoke-da-casa">Código do projeto</a></footer>
+</main>
+</html>

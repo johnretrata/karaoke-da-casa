@@ -4,21 +4,29 @@ _Antes, Karaokê da Casa._
 
 Karaokê para cantar em casa, com busca, fila e **mudança de tom** de -7 a +7.
 
+## Baixar
+
+### ➡️ [Baixar para Windows](https://github.com/johnretrata/karaoke-da-casa/raw/versoes/Instalar-Karaokasa.exe)
+
+Windows 10 ou 11 de 64 bits. Abra o arquivo baixado e siga os passos. Se aparecer uma tela azul do Windows, clique em **Mais informações** e em **Executar assim mesmo**: ela aparece porque o instalador não tem assinatura digital.
+
+### ➡️ [Baixar para Android](https://github.com/johnretrata/karaoke-da-casa/raw/versoes/Karaokasa.apk)
+
+Android 8 ou mais novo. Abra o arquivo baixado e toque em **Instalar**. Se o celular pedir, permita instalar apps desta fonte.
+
+Depois de instalado, o próprio programa avisa quando sai uma versão nova.
+
+## O que há neste repositório
+
 | Pasta | O que é |
 |---|---|
 | [`android`](android) | App para celular. Toca karaokês do YouTube e as músicas do seu PC |
 | [`windows`](windows) | Programa para Windows. Toca karaokês do YouTube e as músicas da sua pasta |
 | [`tv`](tv/LEIA-ME-TV.md) | Programa do PC que leva as suas músicas KAR e MIDI ao navegador da TV e ao celular |
 
-## Instalar no Android
+## Fazer o instalador para Windows
 
-Baixe o arquivo `.apk` mais novo no [ramo `versoes`](https://github.com/johnretrata/karaoke-da-casa/tree/versoes) e abra no celular (Android 8 ou mais novo). A partir da versão 0.4.0, o próprio app avisa quando sai uma versão nova e instala.
-
-## Instalar no Windows
-
-Baixe o [`Instalar-Karaokasa.exe`](https://github.com/johnretrata/karaoke-da-casa/raw/versoes/Instalar-Karaokasa.exe) e abra. Ele instala os dois programas do PC, cria os atalhos e pergunta onde ficam as suas músicas. Não pede senha de administrador. Funciona no Windows 10 e 11 de 64 bits. O instalador não tem assinatura digital, então o Windows pode mostrar um aviso.
-
-Para fazer o instalador, rode `instalador/montar_instalador.sh Instalar-Karaokasa.exe` no Linux, com o .NET SDK 8 e o [NSIS](https://nsis.sourceforge.io) 3.
+Rode `instalador/montar_instalador.sh Instalar-Karaokasa.exe` no Linux, com o .NET SDK 8 e o [NSIS](https://nsis.sourceforge.io) 3.
 
 ## Bom saber
 
