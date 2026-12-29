@@ -1,7 +1,8 @@
 // Roda em segundo plano, no PC: transforma arquivos KAR/MIDI em som (WAV), no tom pedido, e tira deles a letra com os tempos.
 // Mesma base do kar-som.js do programa do Windows; aqui os instrumentos ficam carregados entre uma música e outra.
 import { BasicMIDI, SoundBankLoader, SpessaSynthProcessor, SpessaSynthSequencer } from 'spessasynth_core';
-import { juntarSilabas, lerPalavras } from './juntar.js';
+import { lerPalavras } from './juntar.js';
+import { lerLetra } from './letra.js';
 import { leve as comprimir } from './leve.js';
 
 const BLOCO = 128;
@@ -16,39 +17,6 @@ async function baixar(...enderecos) {
   let i = 0;
   for (const p of partes) { tudo.set(p, i); i += p.length; }
   return tudo.buffer;
-}
-
-function texto(bytes) {
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
-}
-
-// A letra fica na trilha com mais textos: evento 1 nos KAR, 5 em alguns MIDI.
-function lerLetra(midi) {
-  let melhor = [];
-  for (const trilha of midi.tracks) for (const tipo of [1, 5]) {
-    const eventos = trilha.events.filter(e => e.statusByte === tipo).map(e => ({ t: midi.midiTicksToSeconds(e.ticks), s: texto(e.data) })).filter(e => !e.s.startsWith('@'));
-    if (eventos.length > melhor.length) melhor = eventos;
-  }
-  if (melhor.length < 8) return [];
-  // "\" começa uma estrofe, "/" ou quebra de linha começa uma linha.
-  const linhas = [];
-  let linha = null, nova = true, estrofe = true;
-  for (const { t, s } of melhor) {
-    for (const parte of s.split(/(\r\n|[\\/\r\n])/)) {
-      if (!parte) continue;
-      if (/^(\r\n|[\\/\r\n])$/.test(parte)) { if (parte === '\\' || nova && parte !== '/') estrofe = true; nova = true; continue; }
-      if (nova && !parte.trim()) continue;
-      if (nova) { linha = { estrofe, silabas: [] }; linhas.push(linha); nova = estrofe = false; }
-      linha.silabas.push({ t, s: linha.silabas.length ? parte : parte.trimStart() });
-    }
-  }
-  // Blocos de até 4 linhas, um por vez na tela.
-  const blocos = [];
-  for (const l of linhas) {
-    const atual = blocos[blocos.length - 1];
-    if (!atual || l.estrofe || atual.length === 4) blocos.push([l.silabas]); else atual.push(l.silabas);
-  }
-  return blocos;
 }
 
 function wav(esq, dir, ganho, taxa) {
@@ -74,7 +42,7 @@ onmessage = async ({ data: { musica, instrumentos, palavras: lista, tom, leve } 
     banco ??= baixar(...instrumentos).then(b => SoundBankLoader.fromArrayBuffer(b));
     const midi = BasicMIDI.fromArrayBuffer(await baixar(musica), 'musica.mid');
     linguas ??= palavras(lista);
-    postMessage({ letra: juntarSilabas(lerLetra(midi), await linguas) });
+    postMessage({ letra: lerLetra(midi, await linguas) });
     // O Opus trabalha em 48 kHz. Sem codificador no navegador, o som leve sai em WAV mesmo.
     const opus = leve && typeof AudioEncoder !== 'undefined', taxa = opus ? 48000 : 44100;
     const synth = new SpessaSynthProcessor(taxa);

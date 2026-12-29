@@ -40,7 +40,7 @@ function dividir(pedacos, palavras) {
 export function juntarSilabas(blocos, linguas) {
   const linhas = blocos.flat();
   let emendas = 0, juntas = 0;
-  for (const l of linhas) for (let i = 1; i < l.length; i++) { juntas++; if (!/\s$/.test(l[i - 1].s) && !/^\s/.test(l[i].s)) emendas++; }
+  for (const l of linhas) for (let i = 1; i < l.length; i++) { juntas++; if (!/[\s_]$/.test(l[i - 1].s) && !/^\s/.test(l[i].s)) emendas++; }
   // Em um arquivo normal, boa parte das sílabas já vem emendada.
   if (juntas < 20 || emendas / juntas > 0.08) return blocos;
 
@@ -52,7 +52,8 @@ export function juntarSilabas(blocos, linguas) {
       // "que_o" ou "de é" em um texto só são duas palavras cantadas juntas: ali sempre acaba uma palavra.
       const pedacos = [];
       l.forEach((s, dono) => {
-        const partes = s.s.split(/[_\s]+/).filter(Boolean);
+        // Depois de "!", "?" ou ")" e antes de "(" também acaba uma palavra, mesmo sem espaço.
+        const partes = s.s.split(/[_\s]+|(?<=[!?)])(?=[\p{L}(])|(?<=[^\s(])(?=\()/u).filter(Boolean);
         partes.forEach((p, j) => pedacos.push({ s: p, dono, fim: j < partes.length - 1 }));
       });
       const d = dividir(pedacos, palavras);

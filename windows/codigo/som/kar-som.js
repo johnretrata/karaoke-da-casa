@@ -1,6 +1,7 @@
 // Roda em segundo plano: transforma um arquivo KAR/MIDI em som (WAV) e tira dele a letra com os tempos.
 import { BasicMIDI, SoundBankLoader, SpessaSynthProcessor, SpessaSynthSequencer } from 'spessasynth_core';
-import { juntarSilabas, lerPalavras } from './juntar.js';
+import { lerPalavras } from './juntar.js';
+import { lerLetra } from './letra.js';
 
 const TAXA = 44100, BLOCO = 128;
 
@@ -14,39 +15,6 @@ async function baixar(...enderecos) {
   let i = 0;
   for (const p of partes) { tudo.set(p, i); i += p.length; }
   return tudo.buffer;
-}
-
-function texto(bytes) {
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
-}
-
-// A letra fica na trilha com mais textos: evento 1 nos KAR, 5 em alguns MIDI.
-function lerLetra(midi) {
-  let melhor = [];
-  for (const trilha of midi.tracks) for (const tipo of [1, 5]) {
-    const eventos = trilha.events.filter(e => e.statusByte === tipo).map(e => ({ t: midi.midiTicksToSeconds(e.ticks), s: texto(e.data) })).filter(e => !e.s.startsWith('@'));
-    if (eventos.length > melhor.length) melhor = eventos;
-  }
-  if (melhor.length < 8) return [];
-  // "\" começa uma estrofe, "/" ou quebra de linha começa uma linha.
-  const linhas = [];
-  let linha = null, nova = true, estrofe = true;
-  for (const { t, s } of melhor) {
-    for (const parte of s.split(/(\r\n|[\\/\r\n])/)) {
-      if (!parte) continue;
-      if (/^(\r\n|[\\/\r\n])$/.test(parte)) { if (parte === '\\' || nova && parte !== '/') estrofe = true; nova = true; continue; }
-      if (nova && !parte.trim()) continue;
-      if (nova) { linha = { estrofe, silabas: [] }; linhas.push(linha); nova = estrofe = false; }
-      linha.silabas.push({ t, s: linha.silabas.length ? parte : parte.trimStart() });
-    }
-  }
-  // Blocos de até 4 linhas, um por vez na tela.
-  const blocos = [];
-  for (const l of linhas) {
-    const atual = blocos[blocos.length - 1];
-    if (!atual || l.estrofe || atual.length === 4) blocos.push([l.silabas]); else atual.push(l.silabas);
-  }
-  return blocos;
 }
 
 function wav(esq, dir, ganho) {
@@ -69,7 +37,7 @@ onmessage = async ({ data: { musica, instrumentos, palavras } }) => {
   try {
     const [arquivo, banco] = await Promise.all([baixar(musica), baixar(...instrumentos)]);
     const midi = BasicMIDI.fromArrayBuffer(arquivo, 'musica.mid');
-    postMessage({ letra: juntarSilabas(lerLetra(midi), await linguas(palavras)) });
+    postMessage({ letra: lerLetra(midi, await linguas(palavras)) });
     const synth = new SpessaSynthProcessor(TAXA);
     synth.soundBankManager.addSoundBank(SoundBankLoader.fromArrayBuffer(banco), 'instrumentos');
     await synth.ready;
