@@ -46,6 +46,28 @@
     }`;
   raiz.append(estilo);
 
+  // Escolher música sem tirar o vídeo da vista, que pode estar espelhado na TV: deitado, a lista fica à direita; em pé, embaixo.
+  const dividir = document.createElement('style'), estiloDaPagina = document.createElement('style'), lista = achar('.inicio');
+  dividir.textContent = `
+    .inicio.dividido { left: 54vw; } .dividido .lista { padding: 10px 12px; } .dividido .abas, .dividido .convidar, .dividido .versao { display: none !important; }
+    .dividido .grupos { margin: 10px -12px; padding: 0 12px; } .dividido .cartoes { grid-template-columns: 1fr; gap: 8px; }
+    .dividido .cartao { flex-direction: row; align-items: center; } .dividido .cartao img { width: 104px; flex: none; } .dividido .cartao span { padding: 8px 12px; min-width: 0; }
+    .inicio.dividido:not([hidden]) ~ .recado { left: 27vw; max-width: 50vw; }
+    @media (orientation: portrait) { .inicio.dividido { left: 0; top: 56.25vw; } .inicio.dividido:not([hidden]) ~ .recado { left: 50%; max-width: 92vw; } }`;
+  raiz.append(dividir);
+  estiloDaPagina.textContent = `
+    html.karaokeDividido #movie_player { width: 54vw !important; height: calc(100vh - 72px) !important; right: auto !important; bottom: auto !important; }
+    html.karaokeDividido #movie_player video.html5-main-video { width: 100% !important; height: 100% !important; }
+    @media (orientation: portrait) { html.karaokeDividido #movie_player { width: 100vw !important; height: 56.25vw !important; } }`;
+  document.documentElement.append(estiloDaPagina);
+  const verDivisao = () => {
+    const sim = location.pathname === '/watch' && !lista.hidden;
+    if (lista.classList.contains('dividido') !== sim) lista.classList.toggle('dividido', sim);
+    document.documentElement.classList.toggle('karaokeDividido', sim);
+  };
+  new MutationObserver(verDivisao).observe(lista, { attributes: true, attributeFilter: ['hidden'] });
+  verDivisao();
+
   const some = (seletor, texto) => { for (const b of raiz.querySelectorAll(seletor)) if (b.textContent === texto) b.classList.add('semNoCelular'); };
   some('.barra .acao', 'Tela cheia'); // o app já usa a tela toda
   some('.grupos button', 'Minhas músicas');

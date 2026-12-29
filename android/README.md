@@ -1,8 +1,8 @@
 # Karaokasa para Android
 
-App para celular com Android 8 ou mais novo. Abre o YouTube com a tela do karaokê por cima: busca, fila e mudança de tom de -7 a +7. Versão 0.6.0.
+App para celular com Android 8 ou mais novo. Abre o YouTube com a tela do karaokê por cima: busca, fila e mudança de tom de -7 a +7. Versão 0.7.0. Durante um vídeo, "Escolher música" divide a tela: o vídeo continua à vista ao lado da lista.
 
-"Convidar com QR code", na aba YouTube, deixa outros celulares do mesmo Wi-Fi colocarem músicas na fila e mandarem emojis para a tela. O próprio app recebe os convidados (`Festa.java`), sem o PC, e só depois de alguém tocar no botão.
+"Convidar com QR code", na aba YouTube, deixa outros celulares do mesmo Wi-Fi colocarem músicas na fila e mandarem emojis para a tela. O próprio app recebe os convidados (`Festa.java`), sem o PC, e só depois de alguém tocar no botão; nas 12 horas seguintes, volta a receber sozinho ao abrir.
 
 O botão "Músicas do PC" abre, pela rede de casa, as músicas que o programa Karaokasa na TV (Windows) oferece. O app procura o PC sozinho, na rede local, e guarda o endereço do ZeroTier para usar fora de casa. Aceita também o endereço digitado.
 
