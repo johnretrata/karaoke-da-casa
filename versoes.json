@@ -1,9 +1,9 @@
 {
   "android": {
-    "codigo": 6,
-    "versao": "0.4.2",
-    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaokasa-0.4.2.apk",
-    "sha256": "66ac39ea48e7b31f103ad5f5f9a42bfa19f2a13ff992a461bbe912894be66c43",
-    "novidades": "O app agora se chama Karaokasa."
+    "codigo": 7,
+    "versao": "0.4.3",
+    "arquivo": "https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/versoes/Karaokasa-0.4.3.apk",
+    "sha256": "78368119aeeccfb0090571dd933395ad05d8be5c1f5fec5f6f88d572bdec3e67",
+    "novidades": "Avisos mais claros quando uma instalação não termina, e a logo nova."
   }
 }
