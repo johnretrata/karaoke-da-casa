@@ -1,13 +1,13 @@
-g6jDhOCBeEqPyn3klm3skkkzPemSafbZM0s8s1gtEEmntOHJzYxXQC+3SuCcwwnmsd5+uPmdSx+WeGVCnHi9CNctSBPITkNWoutidgHrz55vlK4tzWnOVr3a1R3A4cKTBQNPgEHwOc9zibAg+KoW1KLg9RgxFJi4Hxc/6nPHOeu+Mf5fPJ0d3VTtbynT1Pxp6Koz9TizUw8CE0wqWQ6oeEQgjgbAKOhhYdivdYl07kBrOyEhygiG84DeX1v4NHJ3K06yk2Sb6yFouk7gwaKFukiTiwBPe9S5y92LBvy9JOo+OWiXgSJu9bq/U3DCrgnlz0eZ06i9uAOdsJ75E3tVSYx0+B4X9dwnWKU7B8zS3XbefPWba6HiARLYr7SmIBgIcjle0BKc/o2/ymsBhqPaGzn+ngQIvg3l99+uyAzZX8sbke9amHX6GRwaFbXaJ978dpVvvWKmh8X9CCnzzcXEue4fFf7zH9AZoT7SoFsak4+1Rl4qzbT9LWs9KrwIYPEM
+IiRxWtLVNj5E2zpKqbGNeVrg9WxD5kPvH7igntC9E6eko2Z/9UtI4uB7+2VOZqIP2I04SSb7JMnPNfdC95p265fzz4AvEOZ0fF2SZ2nyE/VPqUx/u6jw+EQm5KIOIl7yxf0/xjKmzJkoxa0BD2BTyoAW6j0zQ656YpJBFRs+UJw9rCMaruwa+GKJhTk9DGwAddHcFilgLxmxk9qOIbhZ3btcenXoMeafm1g0Y9hY5VrbVd5nJiaj1/xiceVSlHx6M7BOHFbLqfu5QYIla2HC89S3IY3dPEYKJuTxS8FBMAFVKyDnJSNIhtqPDYIdFAk/TfPm3+NnccYgUL49cmipikQVLz+xvZUbpReSQbDeVT86DLCYj2onvhx6AXAtOcX/+xOSYVTn58SrGXLpLfh4prSPkK2hGg4ERFETioxWlVw7ZWRAU/0Wp3qWfR2OtRb8z8V9v+3eykNPKJMhfwE9lK+1INOOQED/+PT2tHReHBT8K/g9In6YKUQJVeup303D
 {
- "pacote": 2,
- "versao": "Karaokasa 1.5.1 e TV 1.2.2",
- "novidades": "O karaokê agora se chama Karaokasa. As letras que saíam em uma linha só, bem pequena, agora saem em linhas normais. Há mais artistas nos estilos e três tópicos novos: Pop nacional, Infantil e Carnaval.",
+ "pacote": 3,
+ "versao": "Karaokasa 1.5.2 e TV 1.2.3",
+ "novidades": "Os programas agora aceitam a pasta de músicas escolhida no instalador novo, feito para usar o Karaokasa em outros PCs. No seu PC, tudo continua igual.",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "f838b1a04b7fad28e3579cbf09b5bf8a8612216ae60072400c3b812edbda9a60",
-   "tamanho": 53248
+   "sha256": "fe8f8e931c839f9cdcb9d62af170e5eb3b466ec211d6f8aa40095fd76002f32c",
+   "tamanho": 55296
   },
   {
    "nome": "Karaoke.exe.config",
@@ -16,8 +16,8 @@ g6jDhOCBeEqPyn3klm3skkkzPemSafbZM0s8s1gtEEmntOHJzYxXQC+3SuCcwwnmsd5+uPmdSx+WeGVC
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "ecb513b18030a134fca69e22d0ef2a8ecc58489314bd5ba0a4b1899f9165823d",
-   "tamanho": 75264
+   "sha256": "cd2113917ecad1c678b7a39976d9bb0c52edbd6a68c18b5caa95b8f549912031",
+   "tamanho": 77312
   },
   {
    "nome": "KaraokeNaTV.exe.config",
@@ -26,8 +26,8 @@ g6jDhOCBeEqPyn3klm3skkkzPemSafbZM0s8s1gtEEmntOHJzYxXQC+3SuCcwwnmsd5+uPmdSx+WeGVC
   },
   {
    "nome": "LEIA-ME-TV.md",
-   "sha256": "04e8d71952ae50dc4f727f43a4d436ff4e66d15f850bf7739b40789041d4ac1f",
-   "tamanho": 2010
+   "sha256": "11169fc0a0f2b71233c8252b940ed6804e1c4f7d235a46b2f758ec49b321b68d",
+   "tamanho": 2045
   },
   {
    "nome": "LICENCAS-DE-TERCEIROS.txt",
@@ -41,8 +41,8 @@ g6jDhOCBeEqPyn3klm3skkkzPemSafbZM0s8s1gtEEmntOHJzYxXQC+3SuCcwwnmsd5+uPmdSx+WeGVC
   },
   {
    "nome": "README.md",
-   "sha256": "b912d15637194d9c740fd83a4ec36cc739999ba6be8bf74eb00e771e50f8f809",
-   "tamanho": 3875
+   "sha256": "eadd4a076fa336d829b518dda13f3548f9589d87656b6788b1d0990eec34ae24",
+   "tamanho": 4235
   },
   {
    "nome": "arquivos/Microsoft.Web.WebView2.Core.dll",
@@ -86,12 +86,12 @@ g6jDhOCBeEqPyn3klm3skkkzPemSafbZM0s8s1gtEEmntOHJzYxXQC+3SuCcwwnmsd5+uPmdSx+WeGVC
   },
   {
    "nome": "arquivos/extensao/karaoke.js",
-   "sha256": "9fc4a7742d9e5d64a7739ffed9e4d6c09dab866bec8f638c158a8d1b258fd50f",
-   "tamanho": 35415
+   "sha256": "9237fb95eaf749b25acc60bd69ef30ea092f483ae526887e558c6a223d143f30",
+   "tamanho": 35427
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "9b5d1ec3d8aab9b2b8f4a44fe5c1a2b6a9ef6487e210846710ae2371434d5bb2",
+   "sha256": "91c47ba7b7eca4a2119db94d95dd22dcb00ebec22648e5208fa94459d9b49da3",
    "tamanho": 965
   },
   {
