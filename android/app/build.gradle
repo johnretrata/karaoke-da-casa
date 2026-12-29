@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+android {
+    namespace 'br.karaokedacasa'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.karaokedacasa'
+        minSdk 26
+        targetSdk 35
+        versionCode((findProperty('codigo') ?: 4) as int)
+        versionName((findProperty('versao') ?: '0.4.0') as String)
+    }
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        // Onde o app procura versões novas. Dá para trocar em um teste: -PversoesEm=http://10.0.2.2:9000/
+        def teste = findProperty('versoesEm')
+        buildConfigField 'String', 'VERSOES', "\"${teste ?: 'https://raw.githubusercontent.com/johnretrata/karaoke-da-casa/main/'}versoes.json\""
+        buildConfigField 'String', 'ARQUIVOS', "\"${teste ?: 'https://github.com/johnretrata/karaoke-da-casa/releases/download/'}\""
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        // A chave fica fora do código. Sem ela, "assembleDebug" continua funcionando.
+        casa { if (System.getenv('KARAOKE_CHAVE')) { storeFile file(System.getenv('KARAOKE_CHAVE')); storePassword System.getenv('KARAOKE_SENHA'); keyAlias 'karaoke'; keyPassword System.getenv('KARAOKE_SENHA') } }
+    }
+    buildTypes { release { minifyEnabled false; if (System.getenv('KARAOKE_CHAVE')) signingConfig signingConfigs.casa } }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

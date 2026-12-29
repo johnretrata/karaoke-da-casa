@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": { "build": "esbuild kar-som.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../arquivos/local/kar-som.js" },
+  "dependencies": { "spessasynth_core": "4.4.16" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

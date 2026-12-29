@@ -1,0 +1,441 @@
+// Tela do karaokê na TV e no celular. O PC prepara o som em cada tom; o aparelho só toca e pinta a letra.
+(function () {
+  'use strict';
+  var TOM_MAX = 7, POR_PAGINA = 10;
+  var id = function (x) { return document.getElementById(x); };
+  var som = id('som'), letra = id('letra'), recado = id('recado'), campo = id('campo');
+  // tocando: { m, titulo, tom, letra }; tom é o que se ouve, querido é o que foi pedido.
+  var tocando = null, querido = 0, fila = [], naLista = true, preparo = 0, carregando = null;
+  // A palavra acende antes do som: é o tempo que ficou melhor cantando em uma TV de verdade.
+  var avanco = 1.1, tons = {};
+  try {
+    var a = parseFloat(localStorage.getItem('avanco'));
+    if (a >= -1 && a <= 2) avanco = a;
+    tons = JSON.parse(localStorage.getItem('tons')) || {};
+  } catch (e) { /* TV que não guarda nada: usa o padrão */ }
+  // Qualidade do som: 'alta' é o WAV; 'leve' é comprimido; 'auto' usa a alta em casa e a leve fora.
+  var QUALIDADES = { auto: 'Automática', alta: 'Alta', leve: 'Leve' }, qualidade = 'auto', fora = false;
+  var tocaLeve = !!som.canPlayType('audio/webm; codecs="opus"');
+  try { var q = localStorage.getItem('qualidade'); if (QUALIDADES[q]) qualidade = q; } catch (e) { /* idem */ }
+  function leve() { return tocaLeve && (qualidade === 'leve' || (qualidade === 'auto' && fora)) ? 1 : 0; }
+  // Cada página aberta tem um nome, para o PC não misturar os pedidos de vários aparelhos.
+  var quem = 'quem=' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  function endereco(o, m, tom, l) { return o + '?m=' + m + '&tom=' + tom + '&leve=' + l + '&' + quem; }
+  function guardar(nome, valor) { try { localStorage.setItem(nome, valor); } catch (e) { /* idem */ } }
+
+  /* ---------- conversa com o PC ---------- */
+  function pedir(endereco, pronto, falhou, corpo) {
+    var x = new XMLHttpRequest();
+    x.open(corpo === undefined ? 'GET' : 'POST', endereco);
+    x.timeout = 15000;
+    x.onload = function () {
+      var r;
+      try { if (x.status !== 200) throw new Error('HTTP ' + x.status); r = JSON.parse(x.responseText); } catch (e) { falhou(e); return; }
+      pronto(r);
+    };
+    x.onerror = x.ontimeout = function () { falhou(new Error('sem resposta')); };
+    x.send(corpo);
+  }
+  var SEM_PC = 'O PC não respondeu. O Karaokê na TV está aberto nele?';
+  function relatar(o, dados) {
+    var x = new XMLHttpRequest();
+    x.open('POST', 'relato?' + quem);
+    x.send(JSON.stringify({ o: o, dados: dados || {} }));
+  }
+  window.onerror = function (m, f, l) { relatar('erro', { mensagem: String(m), linha: l }); };
+  relatar('abriu', { navegador: navigator.userAgent, tela: innerWidth + 'x' + innerHeight, wav: som.canPlayType('audio/wav') });
+
+  var tempoRecado;
+  function avisar(texto, ms) {
+    clearTimeout(tempoRecado);
+    recado.textContent = texto;
+    if (ms) tempoRecado = setTimeout(function () { recado.textContent = ''; }, ms);
+  }
+  function nomeTom(n) { return n ? 'Tom ' + (n > 0 ? '+' : '−') + Math.abs(n) : 'Tom normal'; }
+
+  /* ---------- tocar ---------- */
+  function escolher(m) {
+    if (tocando || carregando) {
+      fila.push(m);
+      avisar('Na fila: ' + m.titulo, 3000);
+      desenhar();
+      if (tocando && !carregando) adiantar();
+      return;
+    }
+    abrir(m);
+  }
+  function abrir(m) {
+    parar();
+    querido = tons[m.titulo] || 0;
+    naLista = false;
+    letra.textContent = '';
+    preparar(m, querido, true);
+    desenhar();
+    id('mais').focus();
+  }
+  // Pede o som ao PC e só troca quando estiver pronto; até lá, o que está tocando continua.
+  function preparar(m, tom, nova) {
+    var minha = ++preparo, inicio = Date.now(), falhas = 0, l = leve();
+    carregando = { m: m, nova: nova, tom: tom, leve: l };
+    (function perguntar() {
+      pedir(endereco('preparar', m.m, tom, l), function (r) {
+        if (minha !== preparo) return;
+        falhas = 0;
+        if (r.erro) { relatar('não preparou', { musica: m.titulo, erro: r.erro }); desistir('Não consegui preparar esta música'); return; }
+        if (r.pronto) { trocar(minha, m, tom, l, nova, r.letra || [], inicio); return; }
+        avisar((nova ? 'Preparando a música… ' : 'Preparando ' + nomeTom(tom) + '… ') + (r.feito ? r.feito + '%' : ''));
+        setTimeout(perguntar, 400);
+      }, function () {
+        if (minha !== preparo) return;
+        if (++falhas < 4) setTimeout(perguntar, 1000); else desistir(SEM_PC);
+      });
+    })();
+    function desistir(texto) {
+      preparo++;
+      carregando = null;
+      if (nova) { tocando = null; naLista = true; } else querido = tocando.tom;
+      desenhar();
+      avisar(texto, 6000);
+      if (nova && fila.length && texto !== SEM_PC) abrir(fila.shift());
+    }
+  }
+  function trocar(minha, m, tom, l, nova, blocos, inicio) {
+    // Se outra troca ainda estava no meio, vale a posição guardada, não a do som que nem carregou.
+    var noMeio = congelado !== null && !nova, corte = Date.now();
+    var continuar = nova || (noMeio ? seguindo : !som.paused), onde = nova ? 0 : noMeio ? congelado : som.currentTime;
+    seguindo = continuar;
+    if (nova || !tocando) { mostrado = -1; }
+    tocando = { m: m.m, titulo: m.titulo, tom: tom, leve: l, letra: blocos };
+    congelado = onde;
+    som.src = endereco('som', m.m, tom, l);
+    som.onloadedmetadata = function () {
+      if (minha !== preparo) return;
+      if (onde) som.currentTime = onde;
+      if (continuar) tocar(); else pronto();
+    };
+    som.onplaying = pronto;
+    som.load();
+    function pronto() {
+      if (minha !== preparo || !carregando) return;
+      carregando = null;
+      congelado = null;
+      avisar(nova && !blocos.length ? 'Esta música não tem letra no arquivo' : nova ? '' : nomeTom(tom), 3000);
+      relatar('tocando', { musica: m.titulo, tom: tom, leve: l, fora: fora, preparoMs: corte - inicio, trocaMs: Date.now() - corte, em: onde });
+      desenhar();
+      adiantar();
+    }
+    desenhar();
+  }
+  // Com a música tocando, o PC já vai preparando os tons vizinhos e a próxima da fila.
+  function adiantar() {
+    if (!tocando) return;
+    var nada = function () {};
+    [[tocando.m, tocando.tom + 1], [tocando.m, tocando.tom - 1]].concat(fila.length ? [[fila[0].m, tons[fila[0].titulo] || 0]] : [],
+      [[tocando.m, tocando.tom + 2], [tocando.m, tocando.tom - 2]]).forEach(function (p) {
+      if (Math.abs(p[1]) <= TOM_MAX) pedir(endereco('preparar', p[0], p[1], leve()) + '&adiantar=1', nada, nada);
+    });
+  }
+  function tocar() {
+    var p = som.play();
+    if (p && p.catch) p.catch(function (e) {
+      if (e.name === 'AbortError' || !tocando) return;
+      carregando = null; congelado = null;
+      avisar('Aperte Continuar para tocar');
+      relatar('não tocou', { erro: String(e) });
+      desenhar();
+    });
+  }
+  function parar() {
+    preparo++;
+    carregando = null; tocando = null; congelado = null;
+    som.pause();
+    som.removeAttribute('src');
+    som.load();
+    avisar('');
+  }
+  function proximaDaFila() {
+    if (fila.length) { abrir(fila.shift()); return; }
+    parar();
+    naLista = true;
+    desenhar();
+    campo.focus();
+  }
+  function mudarTom(n) {
+    n = Math.max(-TOM_MAX, Math.min(TOM_MAX, n));
+    if (n === querido || !tocando || (carregando && carregando.nova)) return;
+    querido = n;
+    if (n) tons[tocando.titulo] = n; else delete tons[tocando.titulo];
+    guardar('tons', JSON.stringify(tons));
+    desenhar();
+    if (n === tocando.tom && leve() === tocando.leve && congelado === null) { preparo++; carregando = null; avisar(nomeTom(n), 2000); return; }
+    preparar(tocando, n, false);
+  }
+  som.addEventListener('play', desenhar);
+  som.addEventListener('pause', desenhar);
+  som.addEventListener('ended', function () { relatar('terminou', { musica: tocando && tocando.titulo }); proximaDaFila(); });
+  var tempoEspera;
+  som.addEventListener('waiting', function () {
+    if (!tocando || carregando) return;
+    relatar('engasgou', { em: som.currentTime, leve: tocando.leve });
+    clearTimeout(tempoEspera);
+    tempoEspera = setTimeout(function () {
+      if (tocando && !carregando && !som.paused && som.readyState < 3) avisar('Rede lenta. Esperando a música…' + (tocaLeve && !tocando.leve ? ' Em Ajustes, a qualidade Leve ajuda.' : ''), 6000);
+    }, 1500);
+  });
+  som.addEventListener('error', function () {
+    if (!tocando || !som.getAttribute('src')) return;
+    relatar('erro no som', { codigo: som.error && som.error.code, detalhe: som.error && som.error.message, musica: tocando.titulo });
+    parar();
+    naLista = true;
+    desenhar();
+    avisar('A música parou. ' + SEM_PC, 8000);
+  });
+
+  /* ---------- letra ---------- */
+  var mostrado = -1, silabas = [], espera = null, congelado = null, seguindo = true, quadros = 0;
+  function comeco(b) { return b[0][0].t; }
+  function fim(b) { var l = b[b.length - 1]; return l[l.length - 1].t; }
+  function limpa(t) { return t.replace(/_/g, ' '); } // alguns arquivos usam _ para juntar vogais
+  function tamanho(linha) { return linha.reduce(function (n, s) { return n + s.s.length; }, 0); }
+  function desenharBloco(blocos, i) {
+    var depois = (blocos[i + 1] || []).slice(0, 2), maior = 16;
+    silabas = [];
+    letra.textContent = '';
+    espera = document.createElement('div');
+    espera.className = 'espera';
+    letra.appendChild(espera);
+    blocos[i].forEach(function (linha) {
+      var p = document.createElement('p');
+      linha.forEach(function (s) {
+        var e = document.createElement('span');
+        e.textContent = limpa(s.s);
+        silabas.push({ t: s.t, e: e, feita: false });
+        p.appendChild(e);
+      });
+      maior = Math.max(maior, tamanho(linha));
+      letra.appendChild(p);
+    });
+    // Os próximos versos ficam à vista, menores, para dar tempo de ler antes de cantar.
+    if (depois.length) {
+      var caixa = document.createElement('div');
+      depois.forEach(function (linha) {
+        var p = document.createElement('p');
+        p.className = 'depois';
+        p.textContent = linha.map(function (s) { return limpa(s.s); }).join('');
+        maior = Math.max(maior, tamanho(linha) * 0.72);
+        caixa.appendChild(p);
+      });
+      letra.appendChild(caixa);
+    }
+    letra.style.fontSize = Math.min(innerWidth * 0.058, innerWidth * 1.5 / maior, (innerHeight - innerWidth * 0.105) / 8.7) + 'px';
+  }
+  function quadro() {
+    requestAnimationFrame(quadro);
+    quadros++;
+    if (!tocando || naLista || !tocando.letra.length) return;
+    var blocos = tocando.letra, t = (congelado === null ? som.currentTime : congelado) + avanco, i = 0;
+    // O bloco troca logo depois da última sílaba; se a pausa é curta, fica no meio dela.
+    while (i + 1 < blocos.length && t >= Math.max(fim(blocos[i]) + 0.05, Math.min(fim(blocos[i]) + 1, (fim(blocos[i]) + comeco(blocos[i + 1])) / 2))) i++;
+    if (i !== mostrado) { mostrado = i; desenharBloco(blocos, i); }
+    silabas.forEach(function (s) {
+      var feita = t >= s.t;
+      if (feita !== s.feita) { s.feita = feita; s.e.className = feita ? 'cantada' : ''; }
+    });
+    var falta = comeco(blocos[i]) - t, antes = i ? fim(blocos[i - 1]) : -9;
+    var pontos = falta > 0 && comeco(blocos[i]) - antes > 5 ? '●●●'.slice(0, Math.ceil(falta)) : '';
+    if (espera.textContent !== pontos) espera.textContent = pontos;
+  }
+  requestAnimationFrame(quadro);
+  window.addEventListener('resize', function () { mostrado = -1; });
+  function mudarQualidade(q) {
+    qualidade = q;
+    guardar('qualidade', q);
+    desenhar();
+    // Troca o som na hora, no mesmo ponto da música.
+    if (carregando) { if (carregando.leve !== leve()) preparar(carregando.m, carregando.tom, carregando.nova); }
+    else if (tocando && tocando.leve !== leve()) preparar(tocando, querido, false);
+  }
+  function mudarAvanco(d) {
+    avanco = Math.max(-1, Math.min(2, Math.round((avanco + d) * 10) / 10));
+    guardar('avanco', avanco);
+    desenhar();
+  }
+
+  var antes = { q: 0, t: 0, hora: Date.now() };
+  setInterval(function () {
+    var agora = { q: quadros, t: som.currentTime, hora: Date.now() }, s = (agora.hora - antes.hora) / 1000;
+    if (tocando && !som.paused && !carregando) relatar('andamento', { quadrosPorSegundo: Math.round((agora.q - antes.q) / s), somAndou: +(agora.t - antes.t).toFixed(1), em: +s.toFixed(1), avanco: avanco });
+    antes = agora;
+  }, 60000);
+
+  /* ---------- tela ---------- */
+  function desenhar() {
+    var ativo = !!(tocando || carregando);
+    if (!ativo) naLista = true;
+    id('inicio').className = !naLista ? 'oculto' : ativo ? 'comBarra' : '';
+    id('tocador').className = !ativo ? 'oculto' : naLista ? 'comLista' : '';
+    var nova = carregando && carregando.nova, titulo = nova ? carregando.m.titulo : tocando ? tocando.titulo : '';
+    id('nome').textContent = titulo + (fila.length ? '   •   Depois: ' + fila[0].titulo : '');
+    id('valor').textContent = nomeTom(querido);
+    id('menos').disabled = querido <= -TOM_MAX;
+    id('mais').disabled = querido >= TOM_MAX;
+    id('pausa').textContent = som.paused && tocando && !nova && congelado === null ? 'Continuar' : 'Pausar';
+    id('trocarTela').textContent = naLista ? 'Ver a letra' : 'Escolher música';
+    id('quanto').textContent = !avanco ? 'junto com o som' : Math.abs(avanco).toFixed(1).replace('.', ',') + ' s ' + (avanco > 0 ? 'antes do som' : 'depois do som');
+    [].forEach.call(id('qualidades').children, function (b) { b.className = b.getAttribute('data-q') === qualidade ? 'amarelo' : ''; });
+    id('explica').textContent = qualidade === 'alta' ? 'Som original. Gasta uns 10 MB por minuto.'
+      : qualidade === 'leve' ? 'Som comprimido, com boa qualidade. Gasta pouco mais de 1 MB por minuto.'
+      : 'Alta em casa e Leve fora de casa. Agora: ' + (leve() ? 'Leve.' : 'Alta.');
+    id('filaVazia').className = fila.length ? 'oculto' : '';
+    var lista = id('filaLista');
+    lista.textContent = '';
+    fila.slice(0, 7).forEach(function (m, i) {
+      var l = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button');
+      l.className = 'linha';
+      n.textContent = m.titulo;
+      b.textContent = '×';
+      b.setAttribute('aria-label', 'Tirar ' + m.titulo);
+      b.onclick = function () { fila.splice(i, 1); desenhar(); };
+      l.appendChild(n); l.appendChild(b); lista.appendChild(l);
+    });
+    if (fila.length > 7) { var r = document.createElement('p'); r.textContent = 'e mais ' + (fila.length - 7); lista.appendChild(r); }
+  }
+  function mostrarTela(lista) {
+    naLista = lista;
+    id('ajuste').className = 'oculto';
+    desenhar();
+    if (lista) campo.focus();
+  }
+
+  /* ---------- busca ---------- */
+  var vez = 0, pagina = 0, texto = '', sugeridas = null;
+  function mostrar(musicas) {
+    var caixa = id('musicas');
+    caixa.textContent = '';
+    musicas.slice(0, POR_PAGINA).forEach(function (m) {
+      var b = document.createElement('button');
+      b.textContent = m.titulo;
+      b.title = m.titulo;
+      b.onclick = function () { escolher(m); };
+      caixa.appendChild(b);
+    });
+  }
+  function marcar(grupo) { [].forEach.call(id('grupos').children, function (b) { b.className = b.textContent === grupo ? 'marcado' : ''; }); }
+  function consultar(endereco, corpo, pronto) {
+    var minha = ++vez;
+    id('aviso').textContent = 'Procurando…';
+    (function tentar() {
+      pedir(endereco, function (r) {
+        if (minha !== vez) return;
+        if (r.lendo) { id('aviso').textContent = 'O PC está lendo a pasta de músicas…'; setTimeout(tentar, 1000); return; }
+        id('aviso').textContent = '';
+        pronto(r);
+      }, function () { if (minha === vez) id('aviso').textContent = SEM_PC; }, corpo);
+    })();
+  }
+  function mostrarPaginas(p, total) {
+    var paginas = Math.ceil(total / POR_PAGINA);
+    pagina = p;
+    id('paginas').className = paginas > 1 ? 'linha' : 'linha oculto';
+    id('qual').textContent = 'Página ' + (p + 1) + ' de ' + paginas;
+    id('anterior').disabled = p <= 0;
+    id('proxima').disabled = p + 1 >= paginas;
+    id('meio').scrollTop = 0;
+  }
+  function buscar(p) {
+    sugeridas = null;
+    marcar(texto ? '' : 'Todas');
+    consultar('buscar?q=' + encodeURIComponent(texto) + '&p=' + p, undefined, function (r) {
+      mostrar(r.musicas);
+      mostrarPaginas(p, r.total);
+      if (!r.total) id('aviso').textContent = 'Nada encontrado. Tente só uma palavra da música ou do cantor.';
+    });
+  }
+  // As sugestões vêm todas de uma vez; as páginas são só para caber na tela.
+  function verSugeridas(p) { mostrar(sugeridas.slice(p * POR_PAGINA)); mostrarPaginas(p, sugeridas.length); }
+  function virar(p) { if (sugeridas) verSugeridas(p); else buscar(p); }
+  function grupo(nome) {
+    marcar(nome);
+    id('paginas').className = 'linha oculto';
+    consultar('sugestoes', SUGESTOES[nome].join('\n'), function (r) {
+      sugeridas = r.musicas;
+      verSugeridas(0);
+      if (!r.musicas.length) id('aviso').textContent = 'Nenhuma destas está na pasta. Use a busca.';
+    });
+  }
+  var tempoBusca, buscado = '';
+  function buscarAgora() {
+    clearTimeout(tempoBusca);
+    buscado = texto = campo.value.trim();
+    buscar(0);
+  }
+  campo.addEventListener('input', function () {
+    clearTimeout(tempoBusca);
+    tempoBusca = setTimeout(function () { if (campo.value.trim() !== buscado) buscarAgora(); }, 700);
+  });
+  id('procurar').onclick = buscarAgora;
+  id('anterior').onclick = function () { virar(pagina - 1); };
+  id('proxima').onclick = function () { virar(pagina + 1); };
+  Object.keys(SUGESTOES).concat('Todas').forEach(function (nome) {
+    var b = document.createElement('button');
+    b.textContent = nome;
+    b.onclick = function () { campo.value = texto = buscado = ''; if (nome === 'Todas') buscar(0); else grupo(nome); };
+    id('grupos').appendChild(b);
+  });
+
+  /* ---------- botões e controle remoto ---------- */
+  id('menos').onclick = function () { mudarTom(querido - 1); };
+  id('mais').onclick = function () { mudarTom(querido + 1); };
+  id('pausa').onclick = function () { if (tocando && !carregando) { if (som.paused) { avisar(''); tocar(); } else som.pause(); } };
+  id('recomecar').onclick = function () { if (tocando && !carregando) { som.currentTime = 0; tocar(); } };
+  id('pular').onclick = proximaDaFila;
+  id('trocarTela').onclick = function () { mostrarTela(!naLista); };
+  id('ajustar').onclick = function () {
+    if (naLista) mostrarTela(false);
+    var abrirAjuste = id('ajuste').className !== '';
+    id('ajuste').className = abrirAjuste ? '' : 'oculto';
+    if (abrirAjuste) id('cedo').focus();
+  };
+  id('fecharAjuste').onclick = function () { id('ajuste').className = 'oculto'; id('ajustar').focus(); };
+  id('cedo').onclick = function () { mudarAvanco(0.1); };
+  id('tarde').onclick = function () { mudarAvanco(-0.1); };
+  Object.keys(QUALIDADES).forEach(function (q) {
+    var b = document.createElement('button');
+    b.textContent = QUALIDADES[q];
+    b.setAttribute('data-q', q);
+    b.onclick = function () { mudarQualidade(q); };
+    id('qualidades').appendChild(b);
+  });
+  if (!tocaLeve) id('som-qualidade').className = 'oculto';
+  id('cheia').onclick = function () {
+    var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(function () { avisar('Esta TV não deixou usar a tela cheia', 4000); });
+  };
+  // Alguns controles mandam as setas para a página; outros movem um cursor. Os dois jeitos funcionam.
+  document.addEventListener('keydown', function (e) {
+    if (e.target === campo && (e.keyCode === 13 || e.keyCode === 37 || e.keyCode === 39)) {
+      if (e.keyCode === 13) { buscarAgora(); campo.blur(); }
+      return;
+    }
+    var dir = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1] }[e.keyCode];
+    if (!dir) return;
+    e.preventDefault();
+    var de = document.activeElement === document.body ? null : document.activeElement, melhor = null, menor = Infinity;
+    var r = de ? de.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0 };
+    [].forEach.call(document.querySelectorAll('button, input'), function (b) {
+      if (b === de || b.disabled || !b.offsetParent) return;
+      var q = b.getBoundingClientRect();
+      // Distância na direção da seta, com peso maior para o que está fora do alinhamento.
+      var frente = dir[0] > 0 ? q.left - r.right : dir[0] < 0 ? r.left - q.right : dir[1] > 0 ? q.top - r.bottom : r.top - q.bottom;
+      var lado = dir[0] ? Math.max(0, q.top - r.bottom, r.top - q.bottom) : Math.max(0, q.left - r.right, r.left - q.right);
+      if (de && frente < -4) return;
+      var d = Math.max(0, frente) + lado * 3 + (dir[0] ? Math.abs(q.top - r.top) : Math.abs(q.left - r.left)) * 0.1;
+      if (d < menor) { menor = d; melhor = b; }
+    });
+    if (melhor) melhor.focus();
+  });
+  desenhar();
+  pedir('ligacao', function (r) { fora = !!r.fora; desenhar(); }, function () { /* fica como se estivesse em casa */ });
+  grupo(Object.keys(SUGESTOES)[0]);
+  campo.focus();
+})();

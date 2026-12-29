@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /><!-- instalar as versões novas do próprio app -->
+    <permission android:name="${applicationId}.SO_NOSSO" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.SO_NOSSO" />
+    <application
+        android:label="Karaokê da Casa"
+        android:icon="@mipmap/icone"
+        android:theme="@style/Tema"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true"><!-- o PC de casa responde em http; o app só abre assim endereços da rede local -->
+        <activity
+            android:name=".Tela"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

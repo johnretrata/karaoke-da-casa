@@ -1,0 +1,24 @@
+# Nunca publicar: chave de assinatura, senhas e músicas
+*.jks
+*.keystore
+senha*.txt
+REPO DE MUSICAS/
+*.kar
+*.mid
+*.st3
+*.mk1
+*.mp3
+*.mp4
+*.cdg
+# Gerados
+*.apk
+*.exe
+*.dll
+.gradle/
+build/
+bin/
+obj/
+node_modules/
+local.properties
+versoes-antigas/
+karaoke-teste-TV/
