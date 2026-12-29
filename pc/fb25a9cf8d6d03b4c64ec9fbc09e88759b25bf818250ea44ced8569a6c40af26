@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Karaokasa",
+  "version": "1.5.9",
+  "description": "Karaokê com músicas do YouTube e da sua pasta, fila e mudança de tom.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "icons": {
+    "16": "icone16.png",
+    "48": "icone48.png",
+    "128": "icone128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://karaoke-da-casa.example/*"
+      ],
+      "js": [
+        "stretch.js",
+        "tom.js",
+        "cdg.js",
+        "sugestoes.js",
+        "karaoke.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "stretch.js"
+      ],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://karaoke-da-casa.example/*"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "fundo.js"
+  }
+}
