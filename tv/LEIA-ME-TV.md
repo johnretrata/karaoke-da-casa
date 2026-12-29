@@ -1,4 +1,4 @@
-# Karaokê na TV
+# Karaokasa na TV
 
 Toca no navegador da TV e no celular as músicas KAR e MIDI da `REPO DE MUSICAS`, com letra e mudança de tom.
 

@@ -67,7 +67,7 @@ public class Tela extends Activity {
     private Button tentar, irAoPc;
     private WebView web;
     private String roteiro, roteiroPc;
-    /** Endereço do Karaokê na TV no PC que está em uso, como http://192.168.0.10:8080. */
+    /** Endereço do Karaokasa na TV no PC que está em uso, como http://192.168.0.10:8080. */
     private volatile String pc;
     /** Todos os endereços conhecidos do PC: os de casa primeiro, depois o do ZeroTier. */
     private List<String> conhecidos = new ArrayList<>();
@@ -207,7 +207,7 @@ public class Tela extends Activity {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest pedido, WebResourceError erro) {
                 if (!pedido.isForMainFrame()) return;
-                if (noPc) perguntarPc("O PC parou de responder. O programa Karaokê na TV está aberto nele?");
+                if (noPc) perguntarPc("O PC parou de responder. O programa Karaokasa na TV está aberto nele?");
                 else avisar("O YouTube não abriu.\nConfira a internet e tente de novo.", true);
             }
 
@@ -245,7 +245,7 @@ public class Tela extends Activity {
         web.loadUrl(INICIO);
     }
 
-    /** Procura o PC com o Karaokê na TV aberto: primeiro nos endereços conhecidos, depois na rede de casa. */
+    /** Procura o PC com o Karaokasa na TV aberto: primeiro nos endereços conhecidos, depois na rede de casa. */
     private void abrirPc() {
         int minha = ++busca;
         avisar("Procurando o seu PC…", false);

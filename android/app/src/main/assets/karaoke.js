@@ -549,6 +549,6 @@
     desenhar(); acordarBarra();
     if (naTelaInicial) campo.focus();
   });
-  new MutationObserver(() => { const t = 'Karaokê da Casa'; if (document.title !== t) document.title = t; })
+  new MutationObserver(() => { const t = 'Karaokasa'; if (document.title !== t) document.title = t; })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();

@@ -28,7 +28,7 @@ static class Programa
 // Janela com o Edge WebView2 (já vem no Windows) mostrando o YouTube com a nossa tela por cima.
 class Janela : Form
 {
-    const string Nome = "Karaokê da Casa";
+    const string Nome = "Karaokasa";
     const string PaginaLocal = "https://karaoke-da-casa.example/tocar.html";
     const string Inicio = "https://www.youtube.com/#karaoke-da-casa";
     readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
@@ -95,7 +95,7 @@ class Janela : Form
         string pasta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "REPO DE MUSICAS");
         Directory.CreateDirectory(pasta);
         nucleo.SetVirtualHostNameToFolderMapping("karaoke-da-casa.example", Path.Combine(arquivos, "local"), CoreWebView2HostResourceAccessKind.DenyCors);
-        // Listas de palavras e de estilos, as mesmas do Karaokê na TV. Sem elas o programa funciona, só sem esses recursos.
+        // Listas de palavras e de estilos, as mesmas do Karaokasa na TV. Sem elas o programa funciona, só sem esses recursos.
         string listas = Path.Combine(arquivos, "tv"), estilos = Path.Combine(listas, "estilos.txt");
         if (Directory.Exists(listas)) nucleo.SetVirtualHostNameToFolderMapping("listas-do-karaoke.example", listas, CoreWebView2HostResourceAccessKind.Allow);
         nucleo.SetVirtualHostNameToFolderMapping("musicas-do-karaoke.example", pasta, CoreWebView2HostResourceAccessKind.Allow);

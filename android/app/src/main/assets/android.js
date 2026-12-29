@@ -50,7 +50,7 @@
   some('.barra .acao', 'Tela cheia'); // o app já usa a tela toda
   some('.grupos button', 'Minhas músicas');
 
-  // As músicas das pastas ficam no PC: o app abre a tela que o Karaokê na TV oferece na rede de casa.
+  // As músicas das pastas ficam no PC: o app abre a tela que o Karaokasa na TV oferece na rede de casa.
   const abas = document.createElement('div'), noYoutube = document.createElement('button'), irAoPc = document.createElement('button');
   abas.className = 'abas';
   noYoutube.textContent = 'YouTube';

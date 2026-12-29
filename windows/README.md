@@ -1,4 +1,4 @@
-# Karaokê da Casa
+# Karaokasa
 
 Karaokê para Windows com músicas do YouTube e da sua própria pasta: busca, fila e **mudança de tom** na mesma tela.
 

@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Acha o PC que está com o Karaokê na TV aberto. */
+/** Acha o PC que está com o Karaokasa na TV aberto. */
 final class Procura {
     private static final int[] PORTAS = {80, 8080, 8081, 8888}; // as mesmas que o programa do PC tenta usar
     private static final Pattern ENDERECO = Pattern.compile("(?:http://)?(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})(?::(\\d{1,5}))?/?");
@@ -119,7 +119,8 @@ final class Procura {
     /** Outros aparelhos da casa, como o roteador, também respondem na porta 80: confere se a página é a do karaokê. */
     private static boolean eNosso(String endereco, int espera) {
         String pagina = baixar(endereco + "/", espera);
-        return pagina != null && pagina.contains("<title>Karaokê da Casa</title>") && pagina.contains("tv/tv.js");
+        // O programa do PC se chamava Karaokê da Casa até a versão 1.2.1.
+        return pagina != null && (pagina.contains("<title>Karaokasa</title>") || pagina.contains("<title>Karaokê da Casa</title>")) && pagina.contains("tv/tv.js");
     }
 
     private static String baixar(String url, int espera) {

@@ -105,7 +105,7 @@ final class Atualizacao {
         if (tela.getPackageManager().canRequestPackageInstalls()) { buscar(v); return; }
         new AlertDialog.Builder(tela)
             .setTitle("Falta uma permissão")
-            .setMessage("Na próxima tela, ligue \"Permitir desta fonte\" para o Karaokê da Casa e volte. É só na primeira vez.")
+            .setMessage("Na próxima tela, ligue \"Permitir desta fonte\" para o Karaokasa e volte. É só na primeira vez.")
             .setPositiveButton("Abrir ajustes", (d, w) -> {
                 esperando = v;
                 try {

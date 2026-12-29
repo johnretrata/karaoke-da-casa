@@ -6,10 +6,10 @@
     <PlatformTarget>x64</PlatformTarget>
     <LangVersion>latest</LangVersion>
     <AssemblyName>Karaoke</AssemblyName>
-    <Product>Karaokê da Casa</Product>
-    <AssemblyTitle>Karaokê da Casa</AssemblyTitle>
-    <Company>Karaokê da Casa</Company>
-    <Version>1.5.0</Version>
+    <Product>Karaokasa</Product>
+    <AssemblyTitle>Karaokasa</AssemblyTitle>
+    <Company>Karaokasa</Company>
+    <Version>1.5.1</Version>
     <ApplicationIcon>karaoke.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>

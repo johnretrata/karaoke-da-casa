@@ -1,4 +1,4 @@
-// Encaixa no app a tela que o Karaokê na TV, no PC, oferece. O visual de celular já vem do PC.
+// Encaixa no app a tela que o Karaokasa na TV, no PC, oferece. O visual de celular já vem do PC.
 (() => {
   if (window.karaokeVoltar) return;
   const id = x => document.getElementById(x);

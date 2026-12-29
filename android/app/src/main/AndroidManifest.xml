@@ -5,7 +5,7 @@
     <permission android:name="${applicationId}.SO_NOSSO" android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.SO_NOSSO" />
     <application
-        android:label="Karaokê da Casa"
+        android:label="Karaokasa"
         android:icon="@mipmap/icone"
         android:theme="@style/Tema"
         android:allowBackup="false"

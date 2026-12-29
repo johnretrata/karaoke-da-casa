@@ -36,7 +36,7 @@
     x.onerror = x.ontimeout = function () { falhou(new Error('sem resposta')); };
     x.send(corpo);
   }
-  var SEM_PC = 'O PC não respondeu. O Karaokê na TV está aberto nele?';
+  var SEM_PC = 'O PC não respondeu. O Karaokasa na TV está aberto nele?';
   function relatar(o, dados) {
     var x = new XMLHttpRequest();
     x.open('POST', 'relato?' + quem);

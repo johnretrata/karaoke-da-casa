@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 static class Programa
 {
-    public const string Nome = "Karaokê na TV";
+    public const string Nome = "Karaokasa na TV";
 
     [STAThread]
     static void Main()

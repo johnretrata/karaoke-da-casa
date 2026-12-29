@@ -1,4 +1,6 @@
-# Karaokê da Casa
+# Karaokasa
+
+_Antes, Karaokê da Casa._
 
 Karaokê para cantar em casa, com busca, fila e **mudança de tom** de -7 a +7.
 
