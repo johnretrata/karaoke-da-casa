@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Karaokasa: vídeo</title>
+<!-- Mostra um vídeo no player do YouTube para o Karaokasa na TV. Muitos vídeos de música só tocam dentro de um site público,
+     e a página da TV fica em um endereço de casa. Os anúncios e as regras do YouTube continuam valendo. -->
+<style>html, body, iframe { display: block; margin: 0; width: 100%; height: 100%; border: 0; overflow: hidden; background: #000; }</style>
+<body>
+<script>
+  (function () {
+    var SITE = 'https://www.youtube.com', v = /[?&]v=([\w-]{11})(&|$)/.exec(location.search);
+    if (!v || parent === window) return;
+    var q = document.createElement('iframe');
+    q.allow = 'autoplay; encrypted-media; fullscreen';
+    q.referrerPolicy = 'strict-origin-when-cross-origin';
+    q.src = SITE + '/embed/' + v[1] + '?autoplay=1&enablejsapi=1&playsinline=1&rel=0&fs=0&hl=pt-BR&origin=' + encodeURIComponent(location.origin);
+    // Só leva os recados de um lado para o outro: "pausar", "tocar", "terminou".
+    addEventListener('message', function (e) {
+      if (typeof e.data !== 'string') return;
+      if (e.source === parent) q.contentWindow.postMessage(e.data, SITE);
+      else if (e.source === q.contentWindow && e.origin === SITE) parent.postMessage(e.data, '*');
+    });
+    document.body.appendChild(q);
+    parent.postMessage('{"event":"karaokasa"}', '*');
+  })();
+</script>
+</html>

@@ -157,20 +157,28 @@
 
   /* ---------- vídeo do YouTube ---------- */
   // Toca no player do próprio YouTube. O navegador não deixa mexer no som dele, por isso não há mudança de tom.
-  var SITE = 'https://www.youtube.com', video = null; // video: { quadro, m, estado, comecou, espera, avisoParado }
-  function abrirVideo(m) {
+  var SITE = 'https://www.youtube.com', video = null; // video: { quadro, m, origem, estado, comecou, espera, avisoParado }
+  // Muitos vídeos de música só tocam dentro de um site público, e esta página fica em um endereço de casa.
+  // Quando o YouTube recusa um vídeo aqui, tentamos na página do Karaokasa na internet; se também não der, em outra versão.
+  var PAGINA = window.KARAOKASA_PAGINA || 'https://johnretrata.github.io/karaoke-da-casa/video.html', temPagina = true, pelaPagina = false;
+  var recusados = {}, seguidas = 0;
+  function abrirVideo(m, naPagina) {
+    if (naPagina === undefined) naPagina = pelaPagina && temPagina;
     parar();
     naLista = false;
     letra.textContent = '';
     querido = 0;
     tocando = { m: -1, yt: m.yt, titulo: m.titulo, tom: 0, leve: 0, letra: [] };
-    var v = video = { quadro: document.createElement('iframe'), m: m, estado: -1, comecou: false }, q = v.quadro;
+    var v = video = { quadro: document.createElement('iframe'), m: m, origem: naPagina ? PAGINA.split('/').slice(0, 3).join('/') : SITE, naPagina: naPagina, estado: -1, comecou: false }, q = v.quadro;
     q.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
     q.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); // sem isso o YouTube recusa com o erro 153
     q.title = m.titulo;
-    q.src = SITE + '/embed/' + m.yt + '?autoplay=1&enablejsapi=1&playsinline=1&rel=0&fs=0&hl=pt-BR&origin=' + encodeURIComponent(location.origin);
+    q.src = naPagina ? PAGINA + '?v=' + m.yt : SITE + '/embed/' + m.yt + '?autoplay=1&enablejsapi=1&playsinline=1&rel=0&fs=0&hl=pt-BR&origin=' + encodeURIComponent(location.origin);
     q.onload = function () { if (video === v) escutar(v); };
     id('video').appendChild(q);
+    if (naPagina) v.semPagina = setTimeout(function () {
+      if (video === v && !v.chegou) { temPagina = pelaPagina = false; relatar('página do vídeo não abriu'); videoFalhou(150); }
+    }, 8000);
     v.avisoParado = setTimeout(function () {
       if (video !== v || v.comecou) return;
       relatar('youtube não começou', { id: m.yt, estado: v.estado });
@@ -184,37 +192,52 @@
     var vezes = 0;
     v.espera = setInterval(function () {
       if (v.ouviu || ++vezes > 40) { clearInterval(v.espera); return; }
-      v.quadro.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', SITE);
+      v.quadro.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', v.origem);
     }, 250);
   }
-  function mandar(o, com) { if (video) video.quadro.contentWindow.postMessage(JSON.stringify({ event: 'command', func: o, args: com || [], id: 1, channel: 'widget' }), SITE); }
+  function mandar(o, com) { if (video) video.quadro.contentWindow.postMessage(JSON.stringify({ event: 'command', func: o, args: com || [], id: 1, channel: 'widget' }), video.origem); }
   function fecharVideo() {
     if (!video) return;
     clearInterval(video.espera);
     clearTimeout(video.avisoParado);
+    clearTimeout(video.semPagina);
     id('video').textContent = '';
     video = null;
   }
   function videoParado() { return video.estado === 2 || video.estado === 0; }
   window.addEventListener('message', function (e) {
-    if (!video || e.origin !== SITE || e.source !== video.quadro.contentWindow) return;
+    if (!video || e.origin !== video.origem || e.source !== video.quadro.contentWindow) return;
     var r, v = video;
     try { r = JSON.parse(e.data); } catch (x) { return; }
+    v.chegou = true;
+    if (r.event === 'karaokasa') return;
     v.ouviu = true;
     if (r.event === 'onError') { videoFalhou(typeof r.info === 'number' ? r.info : 0); return; }
     var estado = r.event === 'onStateChange' ? r.info : r.info && r.info.playerState;
     if (typeof estado !== 'number' || estado === v.estado) return;
     v.estado = estado;
-    if (estado === 1 && !v.comecou) { v.comecou = true; avisar(''); relatar('tocando', { youtube: v.m.yt, musica: v.m.titulo }); adiantar(); }
+    if (estado === 1 && !v.comecou) { v.comecou = true; seguidas = 0; pelaPagina = v.naPagina; avisar(''); relatar('tocando', { youtube: v.m.yt, pagina: v.naPagina, musica: v.m.titulo }); adiantar(); }
     if (estado === 0 && v.comecou) { relatar('terminou', { musica: v.m.titulo }); proximaDaFila(); return; }
     desenhar();
   });
   function videoFalhou(codigo) {
-    relatar('erro no youtube', { id: video.m.yt, codigo: codigo });
+    var m = video.m, eraNaPagina = video.naPagina, estavaNaLista = naLista;
+    relatar('erro no youtube', { id: m.yt, codigo: codigo, pagina: eraNaPagina });
+    if (codigo !== 100 && temPagina && !eraNaPagina) { reabrir(m, true); return; }
+    recusados[m.yt] = true;
+    // Outra versão da mesma busca, a partir da que falhou.
+    var lista = m.daBusca || [], i = lista.indexOf(m), outra = lista.slice(i + 1).concat(lista.slice(0, Math.max(0, i))).filter(function (x) { return !recusados[x.yt]; })[0];
+    if (outra && ++seguidas <= 5) {
+      reabrir(outra);
+      avisar('Este vídeo não toca aqui. Abrindo outra versão…');
+      return;
+    }
+    seguidas = 0;
     if (fila.length) abrir(fila.shift());
     else { parar(); naLista = true; desenhar(); }
-    avisar(codigo === 101 || codigo === 150 ? 'O dono deste vídeo não deixa tocar aqui. Escolha outra versão.'
-      : codigo === 100 ? 'Este vídeo não existe mais. Escolha outra versão.' : 'O YouTube não abriu este vídeo (erro ' + codigo + ').', 7000);
+    if (noYoutube && !topico) virarYoutube(pagina);
+    avisar('O YouTube não deixou tocar este vídeo aqui. Clique nele de novo para abrir no site do YouTube.', 9000);
+    function reabrir(x, naPagina) { abrirVideo(x, naPagina); if (estavaNaLista) { naLista = true; desenhar(); } }
   }
   function proximaDaFila() {
     if (fila.length) { abrir(fila.shift()); return; }
@@ -225,7 +248,8 @@
   }
   function mudarTom(n) {
     n = Math.max(-TOM_MAX, Math.min(TOM_MAX, n));
-    if (n === querido || !tocando || tocando.yt || (carregando && carregando.nova)) return;
+    if (tocando && tocando.yt) { avisar('Nos vídeos do YouTube, a TV não consegue mudar o tom. Em Músicas do PC, ele muda.', 5000); return; }
+    if (n === querido || !tocando || (carregando && carregando.nova)) return;
     querido = n;
     if (n) tons[tocando.titulo] = n; else delete tons[tocando.titulo];
     guardar('tons', JSON.stringify(tons));
@@ -391,11 +415,11 @@
         foto.alt = '';
         oQue.textContent = m.titulo;
         nome.appendChild(oQue);
-        quem.textContent = m.canal + (m.canal ? ', ' : '') + m.tempo;
+        quem.textContent = recusados[m.yt] ? 'Não toca aqui. Clique para abrir no YouTube' : m.canal + (m.canal ? ', ' : '') + m.tempo;
         nome.appendChild(quem);
         b.appendChild(foto); b.appendChild(nome);
       } else b.textContent = m.titulo;
-      b.onclick = function () { if (m.procurar) { campo.value = m.procurar; buscarAgora(); } else escolher(m); };
+      b.onclick = function () { if (m.procurar) { campo.value = m.procurar; buscarAgora(); } else if (m.yt && recusados[m.yt]) window.open(SITE + '/watch?v=' + m.yt, '_blank'); else escolher(m); };
       caixa.appendChild(b);
     });
   }
@@ -464,6 +488,7 @@
     consultar('youtube?q=' + encodeURIComponent(texto), undefined, function (r) {
       if (r.erro) { id('aviso').textContent = 'A busca no YouTube falhou. Confira a internet do PC e tente de novo.'; return; }
       videos = r.videos;
+      videos.forEach(function (v) { v.daBusca = videos; });
       virarYoutube(0);
       if (!videos.length) id('aviso').textContent = 'Nada encontrado. Tente só o nome da música.';
     }, 25000);
