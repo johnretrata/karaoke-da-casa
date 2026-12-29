@@ -43,8 +43,8 @@ $pagina = (Invoke-RestMethod http://127.0.0.1:9333/json) | Where-Object type -EQ
 $ws = [Net.WebSockets.ClientWebSocket]::new(); $nada = [Threading.CancellationToken]::None
 $ws.ConnectAsync($pagina.webSocketDebuggerUrl, $nada).Wait()
 $pedido = @{ id = 1; method = 'Runtime.evaluate'; params = @{ expression = $js; awaitPromise = $true; returnByValue = $true } } | ConvertTo-Json -Compress
-$ws.SendAsync([Text.Encoding]::UTF8.GetBytes($pedido), 'Text', $true, $nada).Wait()
-$b = [byte[]]::new(65536); $n = $ws.ReceiveAsync($b, $nada).Result.Count
+$ws.SendAsync([ArraySegment[byte]]::new([Text.Encoding]::UTF8.GetBytes($pedido)), [Net.WebSockets.WebSocketMessageType]::Text, $true, $nada).Wait()
+$b = [byte[]]::new(65536); $n = $ws.ReceiveAsync([ArraySegment[byte]]::new($b), $nada).Result.Count
 $resposta = [Text.Encoding]::UTF8.GetString($b, 0, $n); $resposta
 Conferir 'Karaokasa lê a pasta escolhida' ($resposta -match 'Take On Me\.kar')
 Conferir 'não instala com o programa aberto' ((Instalar '') -eq 2)
