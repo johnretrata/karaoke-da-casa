@@ -1,12 +1,12 @@
-ajeI5JWc67S8gKj/jI4P3rHZoBxpD+HPPQOELsS3FBDe4BEkIUeaheL6VsgIVUtkzRjDWXWbjeIjXSXe63i1EmzHhVdCbzedq8gXuEoDrU3nPdSjaKD+CSVUCHIPATwHWCeIvAM1WfVg01aFEEPwG6ImpkwNPMac94bt3aIBVDlF99AeaCNL/V/GVsQc2Ryz3gMvkWArWpmyE2Eeqvin4CqXbGL7hNqUmp2pfioBfMvQoKSnmotwrvT8QN90M6f2dDaywm38fm7fCwJ3bOsqHSLjZ0BjsyNCX1q8M1FABs1uopdotPqf9noxEJ6B37l/uOfg32b2O+88RNEwCdDmvbCLGskbDdL43NlkC8T/6lO9bYlFoGLYrHChnGWzFzgxn54A5t9zZYkeASsk48EEyXZY+afoVxyE3t6VG2sIEKGsdWryUPmIkIdV7XG4SU6GwwRWeLfTk5Sjd/sxhDNw8//CkGso1ecNKeBpaKm1t8i+jPvhpdHaC+Lgr9vGoKo2
+USl7dIL35yHq3KyksgN+ePQ+GCs6yu9InGVg/JwDGc/mnFxfeKoLqzaXmW4t+98pvTkqjgYHb/NYxVxKdaht1mPFEwNJjhYgG8qJdZg61QmHWIsI8sZ4VtCofwhMBBVhn7YIYDTshGLzW/sK/1Nr0aZALe1FBfS/Rp7a61PRQuOKCQpA6ZTIG8uKtcZoAM7sKaVMGCSOeZzbh2f0mh07NBoiqdok/MEyTgxOwwRd8rBIjfXtvc9x3eWNM69F8Xlww/uC1UokaQqVYdiocG7mc13AXq72ZtitfwUaHFwio/Gd+jLnlDJ4pxdi6eptSart9mMU6JL2SNHtVvQb1EdCgS4xS1mpufMQVMFaj/J83bmruwmkCbQFUvhOo0j5egpL0AV1K/sjEzzsVP9TTCi+AtGpQNlToF/szIUSgsJLxVHruxsuB9Gz97b0IKtDpt3z7fL5HeJMfle24v/St1rzn4zk/jxjHVcp4C/mC48aWMXS+K5o4WlNlz3M6zL8IBaK
 {
- "pacote": 10,
- "versao": "Karaokasa 1.5.9 e TV 1.3.2",
- "novidades": "Ao minimizar, o Karaokasa na TV fica como um ícone perto do relógio.",
+ "pacote": 11,
+ "versao": "Karaokasa 1.5.10 e TV 1.4.0",
+ "novidades": "Convide pelo QR code: os celulares colocam músicas na fila e mandam reações para a tela.",
  "arquivos": [
   {
    "nome": "Karaoke.exe",
-   "sha256": "f689fd9c56380bb2fbea8a6fa33638c71fd7c951ece4f306eadb1b8f34982784",
+   "sha256": "bfe57d498eca65f73dceaad5012d3f101f528c820ae016a13e8a33e4092e7885",
    "tamanho": 86528
   },
   {
@@ -16,8 +16,8 @@ ajeI5JWc67S8gKj/jI4P3rHZoBxpD+HPPQOELsS3FBDe4BEkIUeaheL6VsgIVUtkzRjDWXWbjeIjXSXe
   },
   {
    "nome": "KaraokeNaTV.exe",
-   "sha256": "581b2c6fdbf24ce846503ef04685f5592f9ed2b617248fcb9f5437ca0e33d5c6",
-   "tamanho": 115712
+   "sha256": "de7559e23b7195b3da63e68af47b9e66649ce2fe62ff28a7489d4feaefd3b750",
+   "tamanho": 122368
   },
   {
    "nome": "KaraokeNaTV.exe.config",
@@ -26,8 +26,8 @@ ajeI5JWc67S8gKj/jI4P3rHZoBxpD+HPPQOELsS3FBDe4BEkIUeaheL6VsgIVUtkzRjDWXWbjeIjXSXe
   },
   {
    "nome": "LEIA-ME-TV.md",
-   "sha256": "3e98cc10511050243918b6b6cc5220b1d9d77069dee616a328ab7bdd2f73111a",
-   "tamanho": 2636
+   "sha256": "3e26a2633488f8ee818132b0b2f64fe8e8b2edb9532e3a6666421da3b1e0218d",
+   "tamanho": 2986
   },
   {
    "nome": "LICENCAS-DE-TERCEIROS.txt",
@@ -91,8 +91,8 @@ ajeI5JWc67S8gKj/jI4P3rHZoBxpD+HPPQOELsS3FBDe4BEkIUeaheL6VsgIVUtkzRjDWXWbjeIjXSXe
   },
   {
    "nome": "arquivos/extensao/manifest.json",
-   "sha256": "fb25a9cf8d6d03b4c64ec9fbc09e88759b25bf818250ea44ced8569a6c40af26",
-   "tamanho": 965
+   "sha256": "c44f21098cc30fa9bedf813256b4f593285ce23c0cc26fa88966ea006969ee5b",
+   "tamanho": 966
   },
   {
    "nome": "arquivos/extensao/stretch.js",
@@ -135,14 +135,24 @@ ajeI5JWc67S8gKj/jI4P3rHZoBxpD+HPPQOELsS3FBDe4BEkIUeaheL6VsgIVUtkzRjDWXWbjeIjXSXe
    "tamanho": 3620
   },
   {
+   "nome": "arquivos/tv/convidado.html",
+   "sha256": "273974430682927b155a0973923e9f81f0133e8810386d42b4cd03b5984ddb6b",
+   "tamanho": 4740
+  },
+  {
+   "nome": "arquivos/tv/convidado.js",
+   "sha256": "f0e289cca992cbb0558195ac8e9883221eca0e466351674526660b107666c5b2",
+   "tamanho": 9320
+  },
+  {
    "nome": "arquivos/tv/estilos.txt",
    "sha256": "45877606bd8b1359e639a01cbbbf807b770f0b1ccadc471ef1cd3e55d95cc3a2",
    "tamanho": 17709
   },
   {
    "nome": "arquivos/tv/index.html",
-   "sha256": "c4817f2bcd380a9c5aee6f8bb5cc8ea8e170295c9435ef921b5c41346bd63deb",
-   "tamanho": 12478
+   "sha256": "b5e5e947b230e9195a95ad6da2236e509523c1d95e5679eab89835c14f222868",
+   "tamanho": 15647
   },
   {
    "nome": "arquivos/tv/motor-som.js",
@@ -160,9 +170,14 @@ ajeI5JWc67S8gKj/jI4P3rHZoBxpD+HPPQOELsS3FBDe4BEkIUeaheL6VsgIVUtkzRjDWXWbjeIjXSXe
    "tamanho": 1548358
   },
   {
+   "nome": "arquivos/tv/palco.js",
+   "sha256": "598c510dbfad63e191c0fc25c2ad16a9c27f2f07e0603afd9c27af65cf348e8d",
+   "tamanho": 6280
+  },
+  {
    "nome": "arquivos/tv/tv.js",
-   "sha256": "bc2b0606773cd950b47e868a93ee5324475a02068ff03f1e48c5fb73e24c8ebd",
-   "tamanho": 31100
+   "sha256": "8633033f718d4443173ad1e2d0698e6521c74193718944e001f85a8b9c26d72d",
+   "tamanho": 35398
   }
  ]
 }
