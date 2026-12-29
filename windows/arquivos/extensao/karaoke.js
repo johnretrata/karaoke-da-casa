@@ -243,7 +243,47 @@
   });
 
   /* ---------- fila ---------- */
-  const guardar = () => chrome.storage.local.set({ fila: estado.fila, atual: estado.atual, tons: estado.tons, avanco: estado.avanco });
+  // Logo depois de uma atualização, a extensão pode ser trocada com a página já aberta e perder o acesso ao que foi guardado.
+  // Aí a página abre de novo; no máximo duas vezes, para não ficar nisso.
+  function abrirDeNovo() {
+    const vezes = +sessionStorage.karaokeDeNovo || 0;
+    if (vezes >= 2) return false;
+    sessionStorage.karaokeDeNovo = vezes + 1;
+    location.reload();
+    return true;
+  }
+  const comPrazo = p => Promise.race([p, new Promise((_, falhar) => setTimeout(() => falhar(new Error('sem resposta')), 4000))]);
+  let lido = false;
+  // Se o que estava guardado ainda não foi lido, junta antes de gravar: senão a fila e os tons antigos se perderiam.
+  async function juntarGuardado() {
+    if (lido) return;
+    const g = await comPrazo(chrome.storage.local.get(['fila', 'tons', 'avanco']));
+    if (lido) return;
+    estado.fila = [...(g.fila || []), ...estado.fila];
+    estado.tons = { ...g.tons, ...estado.tons };
+    if (estado.avanco === 1.1) estado.avanco = g.avanco ?? 1.1;
+    lido = true;
+  }
+  async function guardar() {
+    try { await juntarGuardado(); await comPrazo(chrome.storage.local.set({ fila: estado.fila, atual: estado.atual, tons: estado.tons, avanco: estado.avanco })); }
+    catch (e) {
+      console.error('Karaokê: não consegui guardar a fila', e);
+      if (abrirDeNovo()) await new Promise(() => {});
+    }
+  }
+  async function lembrar() {
+    try {
+      const g = await comPrazo(chrome.storage.local.get(['fila', 'atual', 'tons', 'avanco']));
+      sessionStorage.removeItem('karaokeDeNovo');
+      if (lido) { delete g.fila; delete g.tons; } // já foram juntados por quem gravou antes
+      lido = true;
+      return g;
+    } catch (e) {
+      console.error('Karaokê: não consegui ler a fila guardada', e);
+      if (abrirDeNovo()) await new Promise(() => {});
+      return {};
+    }
+  }
 
   function escolher(musica) {
     if (!idDaPagina || acabou) return tocar(musica);
@@ -369,12 +409,9 @@
       aviso.hidden = true;
       return listar(tocam.filter(m => estilo === OUTRAS ? !m.estilos.length : m.estilos.includes(estilo)));
     }
-    const n = tocam.length, frases = [];
-    if (!pasta.musicas.length) frases.push('A pasta está vazia. Coloque nela vídeos MP4, arquivos KAR, ou o MP3 e o CDG da música com o mesmo nome.');
-    if (n) frases.push(n + (n === 1 ? ' música toca direto da pasta.' : ' músicas tocam direto da pasta.'));
-    if (fechadas.length) frases.push('Em ST3 ou MK1, que só tocam no programa original: ' + fechadas.length + '. Clique em uma para procurar a música no YouTube.');
-    if (pasta.outros) frases.push(pasta.outros + (pasta.outros === 1 ? ' arquivo está em um formato que não toca aqui.' : ' arquivos estão em formatos que não tocam aqui.'));
-    aviso.textContent = frases.join(' ');
+    aviso.hidden = pasta.musicas.length > 0;
+    aviso.textContent = (pasta.outros ? 'Nenhum arquivo da pasta toca aqui.' : 'A pasta está vazia.') +
+      ' Coloque nela vídeos MP4, arquivos KAR, ou o MP3 e o CDG da música com o mesmo nome.';
     listar(tocam.concat(fechadas));
   }
   const botao = (titulo, nota, aoClicar) => el('button', { className: 'cartao', aoClicar }, el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: nota })));
@@ -588,7 +625,8 @@
     mostrarMinhas();
     avisar('Sem internet: só as músicas da sua pasta', 6000);
   } else mostrarGrupo(PRIMEIRO);
-  chrome.storage.local.get(['fila', 'atual', 'tons', 'avanco']).then(g => {
+  desenhar();
+  lembrar().then(g => {
     Object.assign(estado, g);
     if (idDaPagina) {
       if (estado.atual?.id !== idDaPagina) estado.atual = { id: idDaPagina, titulo: 'Música' };
