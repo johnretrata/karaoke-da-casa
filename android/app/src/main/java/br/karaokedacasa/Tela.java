@@ -66,6 +66,7 @@ public class Tela extends Activity {
     private static final String ATUALIZAR = "https://www.youtube.com/karaoke-da-casa/atualizar";
     /** Endereço inventado, atendido pelo próprio app: o processador de som precisa vir do mesmo site da página. */
     private static final String SOM = "/karaoke-da-casa/stretch.js";
+    private static final String SEM_FESTA = "Não encontrei a festa.\nConfira se este celular está no mesmo Wi-Fi e leia o QR code de novo.";
     private static final String[] ROTEIROS = {"chrome.js", "stretch.js", "tom.js", "cdg.js", "sugestoes.js", "palco.js", "convidados.js", "karaoke.js", "android.js"};
 
     private FrameLayout caixa;
@@ -82,6 +83,8 @@ public class Tela extends Activity {
     private int busca;
     private int quedas;
     private Atualizacao atualizacao;
+    /** Página da festa de outra pessoa, quando este celular entrou como convidado. */
+    private String visita;
     /** Onde os convidados chegam. Só existe depois de alguém tocar em "Convidar com QR code". */
     private volatile Festa festa;
     private final ExecutorService recados = Executors.newCachedThreadPool();
@@ -115,6 +118,39 @@ public class Tela extends Activity {
             if (limpo != null) conhecidos.add(limpo);
         }
         criar();
+        if (estado == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) receberConvite(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent convite) {
+        super.onNewIntent(convite);
+        receberConvite(convite);
+    }
+
+    /** Convite do botão "Abrir no app Karaokasa", como karaokasa://192.168.0.10:8080/c?ABCD. */
+    private void receberConvite(Intent convite) {
+        Uri u = convite.getData();
+        if (web == null || u == null || !"karaokasa".equals(u.getScheme())) return;
+        String festaDeOutro = u.getEncodedAuthority() == null ? null : Procura.limpar(u.getEncodedAuthority()), codigo = u.getEncodedQuery();
+        if (festaDeOutro == null || codigo == null || !codigo.matches("[A-Z0-9]{4,8}")) return;
+        entrarNaFesta(festaDeOutro + "/c?" + codigo);
+    }
+
+    private void entrarNaFesta(String pagina) {
+        int minha = ++busca;
+        visita = pagina;
+        web.stopLoading();
+        avisar("Entrando na festa…", false);
+        new Thread(() -> {
+            boolean certo = Procura.eConvite(pagina);
+            runOnUiThread(() -> {
+                if (minha != busca || web == null || isFinishing()) return;
+                if (!certo) { avisar(SEM_FESTA, true); return; }
+                noPc = false;
+                web.loadUrl(pagina);
+                Toast.makeText(this, "Para sair da festa, use o botão Voltar", Toast.LENGTH_LONG).show();
+            });
+        }).start();
     }
 
     private void montarAviso() {
@@ -132,7 +168,7 @@ public class Tela extends Activity {
         tentar = new Button(this);
         tentar.setText("Tentar de novo");
         tentar.setOnClickListener(v -> {
-            if (web == null) recreate(); else abrir();
+            if (web == null) recreate(); else if (visita != null) entrarNaFesta(visita); else abrir();
         });
         irAoPc = new Button(this);
         irAoPc.setText("Músicas do PC");
@@ -199,7 +235,7 @@ public class Tela extends Activity {
                 if (IR_AO_PC.equals(pedido.getUrl().toString())) { abrirPc(); return true; }
                 if (ATUALIZAR.equals(pedido.getUrl().toString())) { atualizacao.procurar(true); return true; }
                 if (doYouTube(pedido.getUrl())) { noPc = false; return false; }
-                if (doPc(pedido.getUrl())) return false;
+                if (doPc(pedido.getUrl()) || pedido.getUrl().toString().equals(visita)) return false;
                 // Links de anúncios e outros sites abrem no navegador normal, e só quando alguém toca neles.
                 if (pedido.hasGesture() && "https".equals(pedido.getUrl().getScheme())) {
                     try {
@@ -219,7 +255,8 @@ public class Tela extends Activity {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest pedido, WebResourceError erro) {
                 if (!pedido.isForMainFrame()) return;
-                if (noPc) perguntarPc("O PC parou de responder. O programa Karaokasa na TV está aberto nele?");
+                if (visita != null) avisar(SEM_FESTA, true);
+                else if (noPc) perguntarPc("O PC parou de responder. O programa Karaokasa na TV está aberto nele?");
                 else avisar("O YouTube não abriu.\nConfira a internet e tente de novo.", true);
             }
 
@@ -253,7 +290,7 @@ public class Tela extends Activity {
         ViewGroup.LayoutParams tudo = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         caixa.addView(web, tudo);
         caixa.addView(aviso, tudo);
-        abrir();
+        if (visita != null) entrarNaFesta(visita); else abrir(); // o navegador interno pode ter caído no meio da festa
     }
 
     /** Começa a receber os convidados neste celular e conta à página o endereço que vai no QR code. */
@@ -306,6 +343,7 @@ public class Tela extends Activity {
     }
 
     private void abrir() {
+        visita = null;
         noPc = false;
         busca++;
         avisar("Abrindo o karaokê…", false);
@@ -314,6 +352,7 @@ public class Tela extends Activity {
 
     /** Procura o PC com o Karaokasa na TV aberto: primeiro nos endereços conhecidos, depois na rede de casa. */
     private void abrirPc() {
+        visita = null;
         int minha = ++busca;
         avisar("Procurando o seu PC…", false);
         List<String> antigos = new ArrayList<>(conhecidos);
@@ -403,6 +442,7 @@ public class Tela extends Activity {
     @Override
     public void onBackPressed() {
         if (web == null) { finish(); return; }
+        if (visita != null) { abrir(); return; }
         web.evaluateJavascript("!!(window.karaokeVoltar && window.karaokeVoltar())", r -> { if (!"true".equals(r)) finish(); });
     }
 

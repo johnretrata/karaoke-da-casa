@@ -3,7 +3,7 @@
   'use strict';
   var EMOJIS = ['👏', '❤️', '🔥', '😂', '😍', '🎤', '🎉', '🙈'], POR_PAGINA = 30; // a mesma lista de Sala.cs
   var id = function (x) { return document.getElementById(x); };
-  var codigo = location.search.slice(1, 9).toUpperCase(), eu = '', nome = '', meus = {};
+  var codigo = ((/^\?([a-z0-9]+)/i.exec(location.search) || [])[1] || '').toUpperCase(), eu = '', nome = '', meus = {};
   function ler(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* aba anônima: vale até fechar */ } }
   eu = ler('convidado');
@@ -167,6 +167,14 @@
     b.onclick = function () { mandar('emoji', { e: e }); };
     id('emojis').appendChild(b);
   });
+
+  // Quem tem o app no Android pode entrar por ele. O navegador não conta se o app existe; sem ele, volta para esta página.
+  if (/Android/.test(navigator.userAgent) && codigo) {
+    var pagina = location.origin + '/c?' + codigo;
+    id('noApp').className = '';
+    id('noApp').href = 'intent://' + location.host + '/c?' + codigo + '#Intent;scheme=karaokasa;package=br.karaokedacasa;S.browser_fallback_url=' + encodeURIComponent(pagina + '&semApp') + ';end';
+    if (/&semApp$/.test(location.search)) { id('noApp').className = 'oculto'; avisar('Este celular não tem o app atualizado. Continue por aqui.'); }
+  }
 
   function entrar() { mudarFonte(noYoutube); olhar(); }
   id('entrada').onsubmit = function (e) {

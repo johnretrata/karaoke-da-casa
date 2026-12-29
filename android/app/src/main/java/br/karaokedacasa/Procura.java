@@ -124,6 +124,12 @@ final class Procura {
         return pagina != null && (pagina.contains("<title>Karaokasa</title>") || pagina.contains("<title>Karaokê da Casa</title>")) && pagina.contains("tv/tv.js");
     }
 
+    /** O convite vem de fora do app: só vale se for de rede particular e se a página for mesmo a do convidado. */
+    static boolean eConvite(String endereco) {
+        String pagina = baixar(endereco, 6000);
+        return pagina != null && pagina.contains("<title>Karaokasa: peça sua música</title>");
+    }
+
     private static String baixar(String url, int espera) { return enviar(url, null, espera); }
 
     /** Com corpo, é um POST. Devolve null se o PC não respondeu direito. */
